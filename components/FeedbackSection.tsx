@@ -39,10 +39,10 @@ export async function FeedbackSection({ targetType, targetSlug, targetName }: { 
   );
 }
 
-export function CommentItem({ name, rating, body, createdAt, children }: { name: string; rating: number; body: string; createdAt: string; children?: React.ReactNode }) {
+export function CommentItem({ name, rating, body, createdAt, children, liProps }: { name: string; rating: number; body: string; createdAt: string; children?: React.ReactNode; liProps?: React.LiHTMLAttributes<HTMLLIElement> }) {
   const initials = name.split(/\s+/).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
   return (
-    <li>
+    <li {...liProps}>
       <article className="comment">
         <header>
           <span className="who"><span className="avatar" aria-hidden="true">{initials}</span>{name}</span>
