@@ -37,8 +37,8 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Link href="/" className="brand" aria-label="Sports Rep, home">
-          Sports <span>Rep</span>
+        <Link href="/" className="brand" aria-label="Podium, home">
+          Podium<span aria-hidden="true">.</span>
         </Link>
 
         <button

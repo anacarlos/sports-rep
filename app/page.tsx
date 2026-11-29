@@ -68,7 +68,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="section" style={{ background: "var(--surface)" }} aria-labelledby="events-title">
+      <section className="section" style={{ background: "var(--bg-alt)" }} aria-labelledby="events-title">
         <div className="container">
           <div className="section-head">
             <div>

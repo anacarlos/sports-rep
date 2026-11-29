@@ -12,7 +12,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   const { q = "" } = await searchParams;
   return {
     title: q ? `Search: ${q}` : "Search",
-    description: "Search the Sports Rep collection and events calendar.",
+    description: "Search the Podium collection and events calendar.",
     // Result pages are thin, duplicate content: keep them out of the index but let crawlers follow links.
     robots: { index: false, follow: true },
   };

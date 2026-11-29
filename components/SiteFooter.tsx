@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
-          <Link href="/" className="brand">Sports <span>Rep</span></Link>
+          <Link href="/" className="brand">Podium<span aria-hidden="true">.</span></Link>
           <p>{SITE.tagline} Crafted performance wear and signature sporting events, reviewed by our community.</p>
         </div>
         <nav aria-labelledby="footer-shop">

@@ -34,7 +34,7 @@ export type SportsEvent = {
 };
 
 export const SITE = {
-  name: "Sports Rep",
+  name: "Podium",
   tagline: "Performance, refined.",
   description:
     "Premium sportswear and curated sporting events. Discover crafted performance gear, reserve your place at signature events and share your feedback.",

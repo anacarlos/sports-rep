@@ -1,18 +1,22 @@
 /* ==========================================================================
-   Sports Rep: design tokens
+   Podium: design tokens
    ========================================================================== */
 :root {
   --primary: #7c3aed;
   --secondary: #6d28d9;
   --accent: #c4b5fd;
-  --bg: #faf5ff;
+  --bg: #fffaf3;            /* warm cream */
+  --bg-alt: #f3edff;        /* soft lilac band for alternating sections, header blocks, footer */
+  --blob-peach: #ffd9c2;
+  --blob-lilac: #d9ccff;
+  --blob-mint: #c9f2e3;
   --text: #1e1b4b;
 
   --surface: #ffffff;
-  --ink-soft: #4c4677;      /* secondary text, 8.6:1 on --bg */
-  --ink-muted: #6b6593;     /* tertiary text, 5.3:1 on --bg */
-  --line: #e9e1fb;
-  --line-strong: #d8ccf7;
+  --ink-soft: #4c4677;      /* secondary text, 8.3:1 on --bg, 7.5:1 on --bg-alt */
+  --ink-muted: #6b6593;     /* tertiary text, 5.2:1 on --bg, 4.7:1 on --bg-alt */
+  --line: #ece4f2;
+  --line-strong: #dccfee;
   --primary-wash: #f1eaff;
   --danger: #b42318;
   --success: #067647;
@@ -94,7 +98,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn-ghost { background: transparent; border-color: var(--line-strong); color: var(--text); }
 .btn-ghost:hover { border-color: var(--primary); color: var(--secondary); background: var(--surface); }
 .btn-light { background: #fff; color: var(--secondary); }
-.btn-light:hover { background: var(--bg); transform: translateY(-1px); }
+.btn-light:hover { background: var(--bg-alt); transform: translateY(-1px); }
 .btn-sm { min-height: 38px; padding: 0 16px; font-size: 0.875rem; }
 .btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
 .link-arrow { font-weight: 600; color: var(--secondary); display: inline-flex; align-items: center; gap: 6px; transition: gap 0.25s var(--ease), color 0.25s var(--ease); }
@@ -105,7 +109,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
    ========================================================================== */
 .site-header {
   position: sticky; top: 0; z-index: 50;
-  background: rgb(250 245 255 / 0.85);
+  background: rgb(255 250 243 / 0.88);
   backdrop-filter: saturate(160%) blur(14px);
   -webkit-backdrop-filter: saturate(160%) blur(14px);
   border-bottom: 1px solid var(--line);
@@ -160,11 +164,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
    Hero
    ========================================================================== */
 .hero {
-  position: relative; overflow: hidden;
-  background:
-    radial-gradient(60% 80% at 85% 10%, rgb(196 181 253 / 0.55), transparent 60%),
-    radial-gradient(50% 60% at 0% 100%, rgb(124 58 237 / 0.12), transparent 60%),
-    var(--bg);
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--bg);
+}
+/* Soft, playful colour blobs behind the hero content. */
+.hero::before, .hero::after {
+  content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(60px); opacity: 0.75; pointer-events: none;
+}
+.hero::before {
+  width: 520px; height: 520px; right: -120px; top: -160px;
+  background: radial-gradient(circle at 35% 35%, var(--blob-lilac), transparent 70%), radial-gradient(circle at 70% 75%, var(--blob-peach), transparent 65%);
+}
+.hero::after {
+  width: 420px; height: 420px; left: -160px; bottom: -180px;
+  background: radial-gradient(circle, var(--blob-mint), transparent 70%);
 }
 .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(32px, 5vw, 72px); align-items: center; padding-block: clamp(56px, 9vw, 120px); }
 .hero h1 em { font-style: italic; color: var(--primary); }
@@ -236,7 +249,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ==========================================================================
    Page header, filters, toolbar
    ========================================================================== */
-.page-hero { padding-block: clamp(48px, 7vw, 88px) clamp(28px, 4vw, 40px); border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--primary-wash), var(--bg)); }
+.page-hero { padding-block: clamp(48px, 7vw, 88px) clamp(28px, 4vw, 40px); border-bottom: 1px solid var(--line); background: var(--bg-alt); }
 .page-hero .lede { margin-top: 16px; }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 18px; font-size: 0.85rem; color: var(--ink-muted); }
 .breadcrumbs li + li::before { content: "/"; margin-right: 8px; color: var(--line-strong); }
@@ -381,7 +394,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cta-band h2 { color: #fff; }
 .cta-band p { color: rgb(255 255 255 / 0.85); margin-top: 8px; max-width: 52ch; }
 
-.site-footer { margin-top: clamp(56px, 8vw, 96px); border-top: 1px solid var(--line); background: var(--surface); }
+.site-footer { margin-top: clamp(56px, 8vw, 96px); border-top: 1px solid var(--line); background: var(--bg-alt); }
 .footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 32px; padding-block: 48px; }
 .footer-grid h2 { font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 14px; }
 .footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

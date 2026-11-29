@@ -37,7 +37,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ data
       { header: "Units sold (12 mo)", value: (p) => p.monthlyUnits.reduce((a, b) => a + b, 0) },
       ...MONTHS.map((m, i) => ({ header: `Units ${m}`, value: (p: (typeof rows)[number]) => p.monthlyUnits[i] })),
     ]);
-    return csvResponse(csv, `sports-rep-products-${stamp}.csv`);
+    return csvResponse(csv, `podium-products-${stamp}.csv`);
   }
 
   if (dataset === "events") {
@@ -58,7 +58,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ data
       { header: "Average rating", value: (e) => (ratings[e.slug] ? ratings[e.slug].average.toFixed(2) : "") },
       { header: "Reviews", value: (e) => ratings[e.slug]?.count ?? 0 },
     ]);
-    return csvResponse(csv, `sports-rep-events-${stamp}.csv`);
+    return csvResponse(csv, `podium-events-${stamp}.csv`);
   }
 
   if (dataset === "feedback") {
@@ -70,7 +70,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ data
       { header: "Rating", value: (f) => f.rating },
       { header: "Comment", value: (f) => f.body },
     ]);
-    return csvResponse(csv, `sports-rep-feedback-${stamp}.csv`);
+    return csvResponse(csv, `podium-feedback-${stamp}.csv`);
   }
 
   return new Response("Unknown dataset. Use one of: products, events, feedback.", { status: 404 });

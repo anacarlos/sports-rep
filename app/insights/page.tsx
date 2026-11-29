@@ -7,7 +7,7 @@ import { ratingsFrom } from "@/lib/ratings";
 
 export const metadata: Metadata = {
   title: "Insights",
-  description: "Sales, ratings and event registration trends across the Sports Rep collection and calendar, with CSV export.",
+  description: "Sales, ratings and event registration trends across the Podium collection and calendar, with CSV export.",
   alternates: { canonical: "/insights" },
 };
 
