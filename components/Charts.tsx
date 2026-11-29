@@ -87,16 +87,16 @@ export function LineChart({ data, summary, valueHeader, unit = "" }: { data: Dat
         {data.map((d, i) => (i % showEvery === 0 || i === last) && (
           <text key={d.label} className="axis-text" x={x(i)} y={height - 8} textAnchor="middle">{d.label}</text>
         ))}
-        <path d={area} fill="var(--primary)" opacity={0.1} />
-        <path d={line} fill="none" stroke="var(--primary)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+        <path d={area} fill="var(--chart)" opacity={0.1} />
+        <path d={line} fill="none" stroke="var(--chart)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
         {/* End marker + direct label */}
-        <circle cx={x(last)} cy={y(data[last].value)} r={5} fill="var(--primary)" stroke="var(--surface)" strokeWidth={2} />
+        <circle cx={x(last)} cy={y(data[last].value)} r={5} fill="var(--chart)" stroke="var(--surface)" strokeWidth={2} />
         <text className="value-text" x={x(last) + 9} y={y(data[last].value)} dy="0.32em">{compact(data[last].value)}</text>
 
         {active !== null && (
           <g aria-hidden="true">
             <line x1={x(active)} x2={x(active)} y1={m.top} y2={m.top + ih} stroke="var(--ink-muted)" strokeWidth={1} />
-            <circle cx={x(active)} cy={y(data[active].value)} r={5} fill="var(--primary)" stroke="var(--surface)" strokeWidth={2} />
+            <circle cx={x(active)} cy={y(data[active].value)} r={5} fill="var(--chart)" stroke="var(--surface)" strokeWidth={2} />
           </g>
         )}
         <rect

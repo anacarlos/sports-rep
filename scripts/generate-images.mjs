@@ -6,7 +6,7 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "public", "images");
-const INK = "#2E1065";
+const INK = "#2B2A22"; // warm near-black line art
 
 // Line-art motifs drawn on a 400×400 canvas, centred.
 const motifs = {
@@ -52,49 +52,73 @@ const eventScenes = {
     <rect x="220" y="320" width="150" height="260"/><rect x="1230" y="320" width="150" height="260"/><circle cx="800" cy="450" r="8"/>`,
 };
 
+// Calm, earthy palette: mist, cream, sand, blush, sage.
 const products = {
-  "aurelia-runner": ["sneaker", "#EDE4FF", "#C4B5FD"],
-  "velour-court-sneaker": ["court", "#F5F0FF", "#DDD6FE"],
-  "summit-trail-boot": ["boot", "#EEE9FB", "#C7BCF2"],
-  "regalia-track-jacket": ["jacket", "#E9DDFF", "#A78BFA"],
-  "silk-touch-training-tee": ["tee", "#F6F0FF", "#DDD6FE"],
-  "contour-performance-legging": ["legging", "#EADFFD", "#B9A3F5"],
-  "monarch-duffel": ["duffel", "#F1EAFE", "#C4B5FD"],
-  "laurel-sport-cap": ["cap", "#F4EEFF", "#D2C4FC"],
-  "chrono-sport-watch": ["watch", "#E8E0FA", "#A995EE"],
-  "crystal-hydration-bottle": ["bottle", "#F7F2FF", "#DCD0FD"],
-  "elite-carbon-racket": ["racket", "#ECE3FF", "#B8A4F7"],
-  "match-pro-football": ["ball", "#F3EDFF", "#CDBEFB"],
+  "aurelia-runner": ["sneaker", "#F3ECE2", "#E8B6A2"],
+  "velour-court-sneaker": ["court", "#F4F4F2", "#D8C5AC"],
+  "summit-trail-boot": ["boot", "#EFEDE3", "#B9B78A"],
+  "regalia-track-jacket": ["jacket", "#F1E7DA", "#C8917F"],
+  "silk-touch-training-tee": ["tee", "#F5EFE6", "#EDDFCC"],
+  "contour-performance-legging": ["legging", "#F0E9E4", "#D7A796"],
+  "monarch-duffel": ["duffel", "#F2EADF", "#D8C5AC"],
+  "laurel-sport-cap": ["cap", "#EFF0F2", "#C9CEC9"],
+  "chrono-sport-watch": ["watch", "#ECEDEA", "#A9AE9B"],
+  "crystal-hydration-bottle": ["bottle", "#F4F2EC", "#DCD9C4"],
+  "elite-carbon-racket": ["racket", "#F1ECE3", "#C4BE8E"],
+  "match-pro-football": ["ball", "#F3EFE8", "#E3C9B4"],
 };
 
+// [scene, sky top, sky bottom, ground]
 const eventsMap = {
-  "riviera-half-marathon": ["coast", "#7C3AED", "#C4B5FD"],
-  "alpine-trail-classic": ["mountain", "#6D28D9", "#A78BFA"],
-  "grand-slam-pro-am": ["courtTop", "#5B21B6", "#8B5CF6"],
-  "open-water-crossing": ["lake", "#6D28D9", "#C4B5FD"],
-  "city-cycle-gran-fondo": ["road", "#7C3AED", "#DDD6FE"],
-  "charity-football-gala": ["pitch", "#4C1D95", "#7C3AED"],
+  "riviera-half-marathon": ["coast", "#C9D3D6", "#EDDFCC", "#989752"],
+  "alpine-trail-classic": ["mountain", "#B8C0BC", "#E8DCCB", "#6F7046"],
+  "grand-slam-pro-am": ["courtTop", "#C9B49A", "#E8B6A2", "#8B8524"],
+  "open-water-crossing": ["lake", "#BFCBCC", "#EFE4D4", "#7A8B83"],
+  "city-cycle-gran-fondo": ["road", "#D8C5AC", "#F0E2D0", "#989752"],
+  "charity-football-gala": ["pitch", "#8E9A6E", "#B9B78A", "#5E6B3A"],
 };
 
 function productSvg(motif, from, to) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.5"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55"><stop offset="0" stop-color="#fff" stop-opacity="0.7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
   </defs>
   <rect width="800" height="1000" fill="url(#bg)"/>
-  <circle cx="400" cy="470" r="330" fill="url(#glow)"/>
-  <ellipse cx="400" cy="800" rx="250" ry="22" fill="${INK}" opacity="0.08"/>
-  <g transform="translate(100 170) scale(1.5)" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${motifs[motif]}</g>
+  <circle cx="400" cy="460" r="360" fill="url(#glow)"/>
+  <ellipse cx="400" cy="800" rx="250" ry="20" fill="${INK}" opacity="0.07"/>
+  <g transform="translate(100 170) scale(1.5)" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${motifs[motif]}</g>
 </svg>
 `;
 }
 
-function eventSvg(scene, from, to) {
+// Soft landscape: hazy sky, low sun, two rolling hill layers. Used behind event line art and as hero backdrops.
+function landscape(w, h, sky1, sky2, ground, { sun = true } = {}) {
+  const y1 = h * 0.62, y2 = h * 0.74;
+  return `<defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ground}" stop-opacity="0.45"/><stop offset="1" stop-color="${ground}" stop-opacity="0.7"/></linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ground}"/><stop offset="1" stop-color="#3C3A24"/></linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF7EA" stop-opacity="0.95"/><stop offset="1" stop-color="#FFF7EA" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="${Math.round(w / 260)}"/></filter>
+  </defs>
+  <rect width="${w}" height="${h}" fill="url(#sky)"/>
+  ${sun ? `<circle cx="${w * 0.7}" cy="${h * 0.42}" r="${h * 0.32}" fill="url(#sun)"/>` : ""}
+  <path filter="url(#soft)" fill="url(#far)" d="M0 ${y1} C ${w * 0.18} ${y1 - h * 0.08}, ${w * 0.36} ${y1 + h * 0.02}, ${w * 0.55} ${y1 - h * 0.05} S ${w * 0.85} ${y1 - h * 0.02}, ${w} ${y1 - h * 0.07} V ${h} H 0 Z"/>
+  <path fill="url(#near)" d="M0 ${y2} C ${w * 0.22} ${y2 - h * 0.06}, ${w * 0.42} ${y2 + h * 0.04}, ${w * 0.62} ${y2 - h * 0.02} S ${w * 0.9} ${y2 + h * 0.03}, ${w} ${y2 - h * 0.03} V ${h} H 0 Z"/>`;
+}
+
+function eventSvg(scene, sky1, sky2, ground) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs>
-  <rect width="1600" height="900" fill="url(#bg)"/>
-  <g fill="none" stroke="#FAF5FF" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${eventScenes[scene]}</g>
+  ${landscape(1600, 900, sky1, sky2, ground)}
+  <g fill="none" stroke="#FBF7F0" stroke-opacity="0.75" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${eventScenes[scene]}</g>
+</svg>
+`;
+}
+
+function backdropSvg(w, h, sky1, sky2, ground) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice">
+  ${landscape(w, h, sky1, sky2, ground)}
 </svg>
 `;
 }
@@ -106,5 +130,8 @@ function write(rel, content) {
 }
 
 for (const [slug, [motif, from, to]] of Object.entries(products)) write(`products/${slug}.svg`, productSvg(motif, from, to));
-for (const [slug, [scene, from, to]] of Object.entries(eventsMap)) write(`events/${slug}.svg`, eventSvg(scene, from, to));
+for (const [slug, [scene, sky1, sky2, ground]] of Object.entries(eventsMap)) write(`events/${slug}.svg`, eventSvg(scene, sky1, sky2, ground));
+// Full-bleed backdrops for the homepage hero, collection showcase and the closing call to action.
+write("backdrops/hero.svg", backdropSvg(2400, 1300, "#9FA9A6", "#E6D3BC", "#6F7046"));
+write("backdrops/showcase.svg", backdropSvg(2400, 1400, "#DDE2E3", "#F1E6D6", "#8E9A5E"));
 console.log(`Wrote ${Object.keys(products).length} product and ${Object.keys(eventsMap).length} event images to ${root}`);

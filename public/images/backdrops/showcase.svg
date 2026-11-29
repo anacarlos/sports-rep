@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 1400" width="2400" height="1400" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDE2E3"/><stop offset="1" stop-color="#F1E6D6"/></linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E9A5E" stop-opacity="0.45"/><stop offset="1" stop-color="#8E9A5E" stop-opacity="0.7"/></linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E9A5E"/><stop offset="1" stop-color="#3C3A24"/></linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF7EA" stop-opacity="0.95"/><stop offset="1" stop-color="#FFF7EA" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+  <rect width="2400" height="1400" fill="url(#sky)"/>
+  <circle cx="1680" cy="588" r="448" fill="url(#sun)"/>
+  <path filter="url(#soft)" fill="url(#far)" d="M0 868 C 432 756, 864 896, 1320 798 S 2040 840, 2400 770 V 1400 H 0 Z"/>
+  <path fill="url(#near)" d="M0 1036 C 528 952, 1008 1092, 1488 1008 S 2160 1078, 2400 994 V 1400 H 0 Z"/>
+</svg>

@@ -1,6 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D28D9"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs>
-  <rect width="1600" height="900" fill="url(#bg)"/>
-  <g fill="none" stroke="#FAF5FF" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M0 720 L380 300 L560 470 L820 180 L1120 560 L1280 420 L1600 720"/><path d="M760 250 L820 180 L880 250 L845 235 L820 260 L795 235 Z"/>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8C0BC"/><stop offset="1" stop-color="#E8DCCB"/></linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F7046" stop-opacity="0.45"/><stop offset="1" stop-color="#6F7046" stop-opacity="0.7"/></linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F7046"/><stop offset="1" stop-color="#3C3A24"/></linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF7EA" stop-opacity="0.95"/><stop offset="1" stop-color="#FFF7EA" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1120" cy="378" r="288" fill="url(#sun)"/>
+  <path filter="url(#soft)" fill="url(#far)" d="M0 558 C 288 486, 576 576, 880.0000000000001 513 S 1360 540, 1600 495 V 900 H 0 Z"/>
+  <path fill="url(#near)" d="M0 666 C 352 612, 672 702, 992 648 S 1440 693, 1600 639 V 900 H 0 Z"/>
+  <g fill="none" stroke="#FBF7F0" stroke-opacity="0.75" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 720 L380 300 L560 470 L820 180 L1120 560 L1280 420 L1600 720"/><path d="M760 250 L820 180 L880 250 L845 235 L820 260 L795 235 Z"/>
     <path d="M300 800 C500 700 700 760 900 690 C1100 620 1250 680 1400 640" stroke-dasharray="20 16"/></g>
 </svg>

@@ -87,12 +87,12 @@ export default async function ProductPage({ params }: { params: Params }) {
               <p className="lede">{product.description}</p>
 
               <div>
-                <h2 className="label" style={{ fontFamily: "var(--font-body)", fontSize: "0.85rem", fontWeight: 600, marginBottom: 10 }}>Colours</h2>
+                <h2 className="detail-label">Colours</h2>
                 <ul className="swatches">{product.colors.map((c) => <li key={c}>{c}</li>)}</ul>
               </div>
 
               <div>
-                <h2 style={{ fontFamily: "var(--font-body)", fontSize: "0.85rem", fontWeight: 600, marginBottom: 10 }}>Details</h2>
+                <h2 className="detail-label">Details</h2>
                 <ul className="checklist">{product.details.map((d) => <li key={d}>{d}</li>)}</ul>
               </div>
 

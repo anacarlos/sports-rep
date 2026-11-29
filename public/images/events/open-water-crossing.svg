@@ -1,6 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
-  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6D28D9"/><stop offset="1" stop-color="#C4B5FD"/></linearGradient></defs>
-  <rect width="1600" height="900" fill="url(#bg)"/>
-  <g fill="none" stroke="#FAF5FF" stroke-opacity="0.85" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M0 420 L320 260 L520 360 L760 220 L1000 380 L1250 250 L1600 420"/><path d="M0 520 C150 500 250 540 400 520 C550 500 650 540 800 520 C950 500 1050 540 1200 520 C1350 500 1450 540 1600 520"/>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFCBCC"/><stop offset="1" stop-color="#EFE4D4"/></linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A8B83" stop-opacity="0.45"/><stop offset="1" stop-color="#7A8B83" stop-opacity="0.7"/></linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A8B83"/><stop offset="1" stop-color="#3C3A24"/></linearGradient>
+    <radialGradient id="sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFF7EA" stop-opacity="0.95"/><stop offset="1" stop-color="#FFF7EA" stop-opacity="0"/></radialGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1120" cy="378" r="288" fill="url(#sun)"/>
+  <path filter="url(#soft)" fill="url(#far)" d="M0 558 C 288 486, 576 576, 880.0000000000001 513 S 1360 540, 1600 495 V 900 H 0 Z"/>
+  <path fill="url(#near)" d="M0 666 C 352 612, 672 702, 992 648 S 1440 693, 1600 639 V 900 H 0 Z"/>
+  <g fill="none" stroke="#FBF7F0" stroke-opacity="0.75" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 420 L320 260 L520 360 L760 220 L1000 380 L1250 250 L1600 420"/><path d="M0 520 C150 500 250 540 400 520 C550 500 650 540 800 520 C950 500 1050 540 1200 520 C1350 500 1450 540 1600 520"/>
     <path d="M100 620 C250 600 350 640 500 620 C650 600 750 640 900 620 C1050 600 1150 640 1300 620"/><path d="M300 720 C450 700 550 740 700 720 C850 700 950 740 1100 720"/></g>
 </svg>
