@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sports Rep</title>
+</head>
+<body>
+  <main>
+    <h1>Sports Rep</h1>
+    <p>Conta as repetições do teu treino.</p>
+    <p>Repetições: <output id="total" aria-live="polite">0</output></p>
+    <button id="adicionar" type="button">Adicionar repetição</button>
+    <button id="reiniciar" type="button">Reiniciar</button>
+  </main>
+
+  <script>
+    const total = document.getElementById('total');
+    let repeticoes = 0;
+
+    document.getElementById('adicionar').addEventListener('click', () => {
+      repeticoes += 1;
+      total.value = repeticoes;
+    });
+
+    document.getElementById('reiniciar').addEventListener('click', () => {
+      repeticoes = 0;
+      total.value = repeticoes;
+    });
+  </script>
+</body>
+</html>
