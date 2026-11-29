@@ -1,0 +1,128 @@
+[
+  {
+    "id": "seed-01",
+    "targetType": "product",
+    "targetSlug": "aurelia-runner",
+    "name": "Camille R.",
+    "rating": 5,
+    "body": "Ran my PB in these. The plate gives a lovely pop without feeling harsh on long runs.",
+    "createdAt": "2026-10-02T09:12:00.000Z"
+  },
+  {
+    "id": "seed-02",
+    "targetType": "product",
+    "targetSlug": "aurelia-runner",
+    "name": "Marcus T.",
+    "rating": 4,
+    "body": "Beautiful shoe and very light. Runs half a size small, so size up.",
+    "createdAt": "2026-10-18T17:40:00.000Z"
+  },
+  {
+    "id": "seed-03",
+    "targetType": "product",
+    "targetSlug": "regalia-track-jacket",
+    "name": "Sofia L.",
+    "rating": 5,
+    "body": "The fabric feels genuinely luxurious and the fit is tailored without being tight.",
+    "createdAt": "2026-11-03T11:05:00.000Z"
+  },
+  {
+    "id": "seed-04",
+    "targetType": "product",
+    "targetSlug": "silk-touch-training-tee",
+    "name": "Daniel K.",
+    "rating": 4,
+    "body": "Soft and dries fast. Wish it came in a longer cut.",
+    "createdAt": "2026-09-21T08:30:00.000Z"
+  },
+  {
+    "id": "seed-05",
+    "targetType": "product",
+    "targetSlug": "silk-touch-training-tee",
+    "name": "Priya N.",
+    "rating": 5,
+    "body": "My favourite gym tee by far. Still looks new after twenty washes.",
+    "createdAt": "2026-11-10T19:22:00.000Z"
+  },
+  {
+    "id": "seed-06",
+    "targetType": "product",
+    "targetSlug": "monarch-duffel",
+    "name": "Elena V.",
+    "rating": 5,
+    "body": "Gorgeous bag. The shoe compartment is a small detail that makes a big difference.",
+    "createdAt": "2026-08-14T13:48:00.000Z"
+  },
+  {
+    "id": "seed-07",
+    "targetType": "product",
+    "targetSlug": "chrono-sport-watch",
+    "name": "Hugo B.",
+    "rating": 3,
+    "body": "Great GPS accuracy, but the strap clasp took a while to get used to.",
+    "createdAt": "2026-11-15T07:10:00.000Z"
+  },
+  {
+    "id": "seed-08",
+    "targetType": "product",
+    "targetSlug": "summit-trail-boot",
+    "name": "Ines M.",
+    "rating": 4,
+    "body": "Kept my feet dry through a full day of rain on the GR20. Needs a short break-in.",
+    "createdAt": "2026-10-28T16:00:00.000Z"
+  },
+  {
+    "id": "seed-09",
+    "targetType": "product",
+    "targetSlug": "contour-performance-legging",
+    "name": "Aisha O.",
+    "rating": 5,
+    "body": "Squat-proof, supportive and the hidden pocket actually fits a phone.",
+    "createdAt": "2026-11-20T10:35:00.000Z"
+  },
+  {
+    "id": "seed-10",
+    "targetType": "product",
+    "targetSlug": "elite-carbon-racket",
+    "name": "Tom W.",
+    "rating": 4,
+    "body": "Excellent control. Took a few sessions to adjust from a lighter frame.",
+    "createdAt": "2026-09-05T18:20:00.000Z"
+  },
+  {
+    "id": "seed-11",
+    "targetType": "event",
+    "targetSlug": "riviera-half-marathon",
+    "name": "Julien P.",
+    "rating": 5,
+    "body": "Ran last year's edition. Superb organisation and the finisher brunch is worth the entry alone.",
+    "createdAt": "2026-10-09T12:00:00.000Z"
+  },
+  {
+    "id": "seed-12",
+    "targetType": "event",
+    "targetSlug": "alpine-trail-classic",
+    "name": "Lena S.",
+    "rating": 5,
+    "body": "Tough course, unforgettable views. The refuge aid stations were a highlight.",
+    "createdAt": "2026-09-30T15:45:00.000Z"
+  },
+  {
+    "id": "seed-13",
+    "targetType": "event",
+    "targetSlug": "grand-slam-pro-am",
+    "name": "Oliver G.",
+    "rating": 4,
+    "body": "Playing doubles with a former top-50 pro was a dream. Reception was lovely too.",
+    "createdAt": "2026-07-12T20:10:00.000Z"
+  },
+  {
+    "id": "seed-14",
+    "targetType": "event",
+    "targetSlug": "open-water-crossing",
+    "name": "Chiara F.",
+    "rating": 5,
+    "body": "Felt completely safe with the kayak support. Calm water and a stunning finish.",
+    "createdAt": "2026-08-01T09:00:00.000Z"
+  }
+]
