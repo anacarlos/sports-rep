@@ -25,6 +25,7 @@ export default async function EventsPage({ searchParams }: { searchParams: SP })
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             <ol><li><Link href="/">Home</Link></li><li aria-current="page">Events</li></ol>
           </nav>
+          <Link href="/" className="back-link"><span aria-hidden="true">←</span> Back to home</Link>
           <h1>Events Calendar</h1>
           <p className="lede">Remarkable places, meticulous organisation and a community that shows up.</p>
         </div>
