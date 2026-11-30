@@ -1,4 +1,5 @@
 import { getFeedbackFor, summarise, type TargetType } from "@/lib/feedback";
+import { FIT_LABEL, FITS } from "@/lib/guides";
 import { ReviewForm } from "./ReviewForm";
 import { Stars } from "./Stars";
 
@@ -10,6 +11,10 @@ export async function Reviews({ targetType, targetSlug, prompt }: { targetType: 
   const { average, count } = summarise(list);
   const dist = [5, 4, 3, 2, 1].map((n) => list.filter((r) => r.rating === n).length);
   const max = Math.max(1, ...dist);
+  const fits = FITS.map((f) => ({ fit: f, n: list.filter((r) => r.fit === f).length }));
+  const fitTotal = fits.reduce((s, f) => s + f.n, 0);
+  const topFit = [...fits].sort((a, b) => b.n - a.n)[0];
+  const fitSplit = fits.filter((f) => f.n === topFit.n).length > 1;
 
   return (
     <section className="wrap section" aria-labelledby="reviews-title" id="reviews">
@@ -32,6 +37,20 @@ export async function Reviews({ targetType, targetSlug, prompt }: { targetType: 
               ))}
             </ul>
           </div>
+          {targetType === "product" && fitTotal > 0 && (
+            <div className="fit-summary">
+              <p>
+                {fitSplit ? <><b>Opinions on fit are split</b> <span className="muted">across {fitTotal} reviewers</span></>
+                  : <><b>{FIT_LABEL[topFit.fit]}</b> <span className="muted">says {topFit.n} of {fitTotal} reviewer{fitTotal === 1 ? "" : "s"}</span></>}
+              </p>
+              <div className="fit-scale" aria-hidden="true">
+                {fits.filter((f) => f.n > 0).map((f) => <span key={f.fit} style={{ flexGrow: f.n }} className={`fit-${f.fit}`} />)}
+              </div>
+              <ul className="fit-legend">
+                {fits.map((f) => <li key={f.fit}><i className={`fit-${f.fit}`} aria-hidden="true" />{FIT_LABEL[f.fit]}: {f.n}</li>)}
+              </ul>
+            </div>
+          )}
           <ReviewForm targetType={targetType} targetSlug={targetSlug} prompt={prompt} />
         </div>
 
@@ -48,6 +67,7 @@ export async function Reviews({ targetType, targetSlug, prompt }: { targetType: 
                     <Stars value={r.rating} />
                   </div>
                   <p>{r.body}</p>
+                  {r.fit && <span className="pill fit-tag">Fit: {FIT_LABEL[r.fit].toLowerCase()}</span>}
                 </li>
               ))}
             </ol>

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitFeedback, type FeedbackState } from "@/app/actions";
+import { FIT_LABEL, FITS } from "@/lib/guides";
 import { useShop } from "./ShopProvider";
 
 const WORDS = ["Tap a star to rate", "Not for me", "Could be better", "Good", "Very good", "Loved it"];
@@ -11,12 +12,13 @@ export function ReviewForm({ targetType, targetSlug, prompt }: { targetType: "pr
   const [state, action, pending] = useActionState(submitFeedback, initial);
   const [stars, setStars] = useState(0);
   const [hover, setHover] = useState(0);
+  const [fit, setFit] = useState("");
   const statusRef = useRef<HTMLDivElement>(null);
   const { toast } = useShop();
 
   useEffect(() => {
-    if (state.status === "success") { setStars(0); toast("Review posted"); }
-    if (state.status === "error" && state.values) setStars(Number(state.values.rating) || 0);
+    if (state.status === "success") { setStars(0); setFit(""); toast("Review posted"); }
+    if (state.status === "error" && state.values) { setStars(Number(state.values.rating) || 0); setFit(state.values.fit ?? ""); }
     if (state.status !== "idle") statusRef.current?.focus();
   }, [state, toast]);
 
@@ -33,6 +35,7 @@ export function ReviewForm({ targetType, targetSlug, prompt }: { targetType: "pr
       <input type="hidden" name="targetType" value={targetType} />
       <input type="hidden" name="targetSlug" value={targetSlug} />
       <input type="hidden" name="rating" value={stars || ""} />
+      <input type="hidden" name="fit" value={fit} />
       <div className="hp" aria-hidden="true"><label htmlFor="rv-site">Website</label><input id="rv-site" name="website" tabIndex={-1} autoComplete="off" /></div>
 
       <fieldset style={{ border: 0, margin: 0, padding: 0 }} aria-describedby={err.rating ? "rv-stars-err" : undefined}>
@@ -53,6 +56,20 @@ export function ReviewForm({ targetType, targetSlug, prompt }: { targetType: "pr
         </div>
         {err.rating && <p id="rv-stars-err" className="field-error" style={{ marginLeft: 0 }}>{err.rating}</p>}
       </fieldset>
+
+      {targetType === "product" && (
+        <fieldset className="fit-pick">
+          <legend>How does it fit? <span className="muted">(optional)</span></legend>
+          <div>
+            {FITS.map((f) => (
+              <label key={f} className="chip-btn" data-on={fit === f || undefined}>
+                <input type="radio" name="fit-choice" value={f} checked={fit === f} onChange={() => setFit(f)} className="sr-only" />
+                {FIT_LABEL[f]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
 
       <div>
         <label htmlFor="rv-name" className="sr-only">Your name</label>

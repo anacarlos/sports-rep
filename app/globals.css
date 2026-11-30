@@ -460,6 +460,63 @@ h1, h2, h3, p { margin: 0; }
 .footer-col a:hover { color: var(--ink); }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 24px; font-size: 13px; color: var(--muted); }
 
+/* ---------------------------------------------------------------- guides: calendar, info, FAQs, prep, sizing, fit */
+.guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(32px, 4vw, 56px); align-items: start; }
+.cal-btn { align-self: flex-start; gap: 10px; }
+.info-list { margin: 0; }
+.info-list div { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 14px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; }
+.info-list dt { color: var(--muted); font-size: 14px; }
+.info-list dd { margin: 0; }
+
+.faq { display: flex; flex-direction: column; }
+.faq details { border-top: 1px solid var(--hairline); }
+.faq details:last-child { border-bottom: 1px solid var(--hairline); }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; font-size: 15px; font-weight: 500; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; width: 28px; height: 28px; border-radius: 999px; background: var(--band); display: grid; place-items: center; font-weight: 400; transition: transform 0.3s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details > p, .faq details > div { margin: 0; padding: 0 0 18px; font-size: 15px; line-height: 1.55; color: var(--muted); }
+.faq details > div { color: var(--ink); }
+
+.prep-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 12px; }
+.prep-count { margin: 0; font-size: 14px; color: var(--muted); min-height: 1.4em; }
+.prep { list-style: none; margin: 0; padding: 0; }
+.prep li { display: flex; gap: 24px; padding: 16px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; }
+.prep li.now { margin-inline: -16px; padding-inline: 16px; border-radius: 18px; border-top-color: transparent; background: var(--band); }
+.prep li.now + li { border-top-color: transparent; }
+.prep-when { width: 96px; flex: none; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.prep b { font-weight: 500; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.prep p { margin: 2px 0 0; color: var(--muted); }
+.prep-now { padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 500; }
+
+.size-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.size-table th, .size-table td { padding: 10px 12px; text-align: left; border-top: 1px solid var(--hairline); }
+.size-table thead th { border-top: 0; font-weight: 500; color: var(--muted); font-size: 13px; }
+.size-table tbody th { font-weight: 500; }
+.care { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.care li::before { content: "·"; margin-right: 10px; color: var(--olive); font-weight: 700; }
+
+.fit-pick { border: 0; margin: 0; padding: 0; }
+.fit-pick legend { padding: 0; margin-bottom: 10px; font-size: 14px; font-weight: 500; }
+.fit-pick legend .muted { font-weight: 400; }
+.fit-pick > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.fit-pick .chip-btn { display: inline-flex; align-items: center; background: var(--surface); border-color: transparent; }
+.fit-pick .chip-btn[data-on] { background: var(--ink); color: var(--bg); }
+.fit-pick .chip-btn:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.fit-summary { padding: 20px 22px; border-radius: 24px; border: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 12px; }
+.fit-summary p { margin: 0; font-size: 15px; }
+.fit-summary b { font-weight: 500; }
+.fit-scale { display: flex; gap: 3px; height: 8px; }
+.fit-scale span { border-radius: 999px; min-width: 0; }
+.fit-small { background: var(--blush); }
+.fit-true { background: var(--olive); }
+.fit-large { background: var(--umber); }
+.fit-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--muted); }
+.fit-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.fit-legend i { width: 8px; height: 8px; border-radius: 999px; }
+.fit-tag { align-self: flex-start; margin-top: 12px; }
+
 /* ---------------------------------------------------------------- scroll reveal (fade in up) */
 html.js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); transition-delay: var(--reveal-delay, 0ms); }
 html.js [data-reveal].is-visible { opacity: 1; transform: none; }

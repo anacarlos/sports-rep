@@ -13,6 +13,8 @@ export type Feedback = {
   name: string;
   rating: number; // 1–5
   body: string;
+  /** How a piece fits, for product reviews only. */
+  fit?: "small" | "true" | "large";
   createdAt: string; // ISO timestamp
 };
 

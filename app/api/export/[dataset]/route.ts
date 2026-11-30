@@ -66,6 +66,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ data
       { header: "Item", value: (f) => (f.targetType === "product" ? getProduct(f.targetSlug)?.name : getEvent(f.targetSlug)?.name) ?? f.targetSlug },
       { header: "Name", value: (f) => f.name },
       { header: "Rating", value: (f) => f.rating },
+      { header: "Fit", value: (f) => f.fit ?? "" },
       { header: "Comment", value: (f) => f.body },
     ]);
     return csvResponse(csv, `podium-feedback-${stamp}.csv`);

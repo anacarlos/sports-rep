@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ProductCard } from "@/components/Cards";
 import { EventEntry } from "@/components/EventEntry";
 import { JsonLd } from "@/components/JsonLd";
 import { Media } from "@/components/Media";
+import { PrepPlan } from "@/components/PrepPlan";
 import { Reviews } from "@/components/Reviews";
-import { eventDate, events, getEvent, INCLUDED, photoUrl, SCHEDULES, SITE, startTime } from "@/lib/catalog";
+import { eventDate, events, getEvent, INCLUDED, photoUrl, SCHEDULES, SITE } from "@/lib/catalog";
 import { getFeedbackFor, summarise } from "@/lib/feedback";
+import { eventInfo, eventTimes, kitFor, PREP } from "@/lib/guides";
+import { getRatings } from "@/lib/ratings";
 
 type Params = Promise<{ slug: string }>;
 
@@ -31,6 +35,9 @@ export default async function EventPage({ params }: { params: Params }) {
   if (!e) notFound();
   const d = eventDate(e);
   const { average, count } = summarise(await getFeedbackFor("event", e.slug));
+  const info = eventInfo(e.slug);
+  const kit = kitFor(e.slug);
+  const productRatings = await getRatings("product");
 
   return (
     <>
@@ -41,7 +48,8 @@ export default async function EventPage({ params }: { params: Params }) {
           name: e.name,
           description: e.description,
           sport: e.sport,
-          startDate: `${e.date}T${startTime(e)}:00+00:00`,
+          startDate: eventTimes(e).raceStart.toISOString(),
+          endDate: eventTimes(e).end.toISOString(),
           eventStatus: "https://schema.org/EventScheduled",
           eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
           location: { "@type": "Place", name: e.venue, address: { "@type": "PostalAddress", addressLocality: e.city, addressCountry: "GB" } },
@@ -78,6 +86,10 @@ export default async function EventPage({ params }: { params: Params }) {
               <div><dt>Format</dt><dd>{e.format}</dd></div>
               <div><dt>Field</dt><dd>{e.capacity.toLocaleString("en-GB")} {e.unit}</dd></div>
             </dl>
+            <a href={`/events/${e.slug}/calendar`} download className="btn btn-ghost cal-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" /></svg>
+              Add to calendar
+            </a>
             <p className="event-lede">{e.description}</p>
             <div>
               <h2 className="h-card" style={{ marginBottom: 12 }}>On the day</h2>
@@ -93,6 +105,45 @@ export default async function EventPage({ params }: { params: Params }) {
           <EventEntry slug={e.slug} name={e.name} dateLong={d.long} price={e.price} per={e.per} capacity={e.capacity} sold={e.sold} unit={e.unit} />
         </div>
       </section>
+
+      <section className="wrap section" aria-labelledby="plan-title" style={{ paddingBottom: 0 }}>
+        <div className="head-row" data-reveal="">
+          <div><p className="eyebrow">Before you go</p><h2 id="plan-title" className="display h-section">Plan your day</h2></div>
+        </div>
+        <div className="guide-grid" data-reveal="">
+          {info && (
+            <div>
+              <h2 className="h-card" style={{ marginBottom: 12 }}>Getting there</h2>
+              <dl className="info-list">
+                {info.gettingThere.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+              </dl>
+            </div>
+          )}
+          <PrepPlan date={e.date} phases={PREP[e.sport]} />
+          {info && (
+            <div>
+              <h2 className="h-card" style={{ marginBottom: 12 }}>Questions</h2>
+              <div className="faq">
+                {info.faqs.map(([q, a]) => (
+                  <details key={q}><summary>{q}</summary><p>{a}</p></details>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {kit.length > 0 && (
+        <section className="wrap section" aria-labelledby="kit-title" style={{ paddingBottom: 0 }}>
+          <div className="head-row" data-reveal="">
+            <div><p className="eyebrow">Kit for the day</p><h2 id="kit-title" className="display h-section">What we&apos;d wear</h2></div>
+            <Link href="/products" className="btn btn-ghost">View all pieces</Link>
+          </div>
+          <div className="grid-products" data-reveal="">
+            {kit.map((p) => <ProductCard key={p.slug} product={p} rating={productRatings[p.slug]} />)}
+          </div>
+        </section>
+      )}
 
       <Reviews targetType="event" targetSlug={e.slug} prompt="Been before? Tell others what the day was like." />
     </>

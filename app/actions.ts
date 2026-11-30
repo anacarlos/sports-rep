@@ -3,12 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { getEvent, getProduct } from "@/lib/catalog";
 import { addFeedback, type TargetType } from "@/lib/feedback";
+import { FITS, type Fit } from "@/lib/guides";
 
 export type FeedbackState = {
   status: "idle" | "success" | "error";
   message?: string;
   errors?: Partial<Record<"name" | "rating" | "body", string>>;
-  values?: { name: string; body: string; rating: string };
+  values?: { name: string; body: string; rating: string; fit: string };
 };
 
 export async function submitFeedback(_prev: FeedbackState, formData: FormData): Promise<FeedbackState> {
@@ -18,7 +19,9 @@ export async function submitFeedback(_prev: FeedbackState, formData: FormData): 
   const body = String(formData.get("body") ?? "").trim();
   const ratingRaw = String(formData.get("rating") ?? "");
   const rating = Number(ratingRaw);
-  const values = { name, body, rating: ratingRaw };
+  const fitRaw = String(formData.get("fit") ?? "");
+  const fit = targetType === "product" && (FITS as readonly string[]).includes(fitRaw) ? (fitRaw as Fit) : undefined;
+  const values = { name, body, rating: ratingRaw, fit: fitRaw };
 
   // Honeypot: real visitors never see or fill this field.
   if (String(formData.get("website") ?? "") !== "") {
@@ -38,7 +41,7 @@ export async function submitFeedback(_prev: FeedbackState, formData: FormData): 
     return { status: "error", message: "Please check the highlighted fields.", errors, values };
   }
 
-  await addFeedback({ targetType, targetSlug, name, rating, body });
+  await addFeedback({ targetType, targetSlug, name, rating, body, ...(fit && { fit }) });
 
   revalidatePath(`/${targetType}s/${targetSlug}`);
   revalidatePath(`/${targetType}s`);
