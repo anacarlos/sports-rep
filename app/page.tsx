@@ -4,12 +4,28 @@ import { EventCard, ProductCard } from "@/components/Cards";
 import { Media } from "@/components/Media";
 import { initials, reviewDate } from "@/components/Reviews";
 import { Stars } from "@/components/Stars";
-import { compact, eventDate, filterEvents, getEvent, getProduct, money, type Photo } from "@/lib/catalog";
+import { compact, filterEvents, getEvent, getProduct, type Photo } from "@/lib/catalog";
 import { ratingsFrom } from "@/lib/ratings";
 import { reveal } from "@/lib/reveal";
 import { getSiteStats } from "@/lib/stats";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** "Make today count" backdrop: a runner on a grassy ridge above the clouds. */
+const CTA_PHOTO: Photo = {
+  id: "1530143311094-34d807799e8f",
+  alt: "A runner on a grassy mountain ridge above a sea of clouds",
+  author: "Alessio Soggetti",
+  username: "asoggetti",
+};
+
+/** Volunteers in matching tees at an event. */
+const VOLUNTEER_PHOTO: Photo = {
+  id: "1560220604-1985ebfe28b1",
+  alt: "Three volunteers in yellow Volunteers T-shirts watching an event from behind a barrier",
+  author: "Rashpal Singh",
+  username: "rashpalsingh",
+};
 
 /** Hero photo: friends running together along a beach. Unsplash lists it under its own account. */
 const HERO_PHOTO: Photo = {
@@ -19,9 +35,6 @@ const HERO_PHOTO: Photo = {
   username: "unsplash",
 };
 
-const Arrow = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-);
 const icon = (children: React.ReactNode) => (
   <span className="trust-icon" aria-hidden="true">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15170F" strokeWidth="1.4" strokeLinejoin="round">{children}</svg>
@@ -46,9 +59,6 @@ export default async function Home() {
   const productRatings = ratingsFrom(s.feedback, "product");
   const featured = ["ridge-trail-shell", "stride-long-sleeve", "contour-tight", "baseline-court-polo"].map((slug) => getProduct(slug)!);
   const upcoming = filterEvents({}).slice(0, 3);
-  const shell = featured[0];
-  const next = upcoming[0];
-  const nextDate = eventDate(next);
   const line = smoothPath(s.pieces, 300, 110, 10, 4, 0);
   const C46 = 2 * Math.PI * 46;
   const distMax = Math.max(1, ...s.dist.map((d) => d.count));
@@ -82,32 +92,20 @@ export default async function Home() {
       </section>
 
       {/* Two ways in */}
-      <section className="wrap-wide edge" style={{ paddingTop: "clamp(64px, 8vw, 112px)" }} aria-labelledby="ways-title">
+      <section className="wrap" style={{ paddingTop: "clamp(64px, 8vw, 112px)" }} aria-labelledby="ways-title">
         <div className="ways-head" {...reveal()}>
           <p className="eyebrow">Two ways in</p>
           <h2 id="ways-title" className="display h-lead">Clothes for the work. Days worth training for.</h2>
         </div>
-        <div className="panel" {...reveal()}>
-          <div className="panel-cards">
-            <div className="glass">
-              <div className="glass-top">
-                <div><p>Shop</p><h3>The Collection</h3></div>
-                <Link href="/products" className="round-arrow" aria-label="Shop the collection"><Arrow /></Link>
-              </div>
-              <Link href={`/products/${shell.slug}`} className="glass-item">
-                <Media tone={shell.tone} photo={shell.photo} decorative sizes="76px" />
-                <div><b>{shell.name}</b><span>{shell.category} · {money(shell.price)} · {shell.features[0].split(",")[0]}</span></div>
-              </Link>
-            </div>
-            <div className="glass">
-              <div className="glass-top">
-                <div><p>Take part</p><h3>Events</h3></div>
-                <Link href="/events" className="round-arrow" aria-label="Find an event"><Arrow /></Link>
-              </div>
-              <Link href={`/events/${next.slug}`} className="glass-item">
-                <Media tone={1} photo={next.photo} decorative sizes="76px" />
-                <div><b>{next.name}</b><span>{nextDate.short} · {next.city} · {(next.capacity - next.sold).toLocaleString("en-GB")} {next.unit} left</span></div>
-              </Link>
+        <div className="cta cta-photo" {...reveal()}>
+          <Media tone={3} photo={CTA_PHOTO} credit className="cta-media" sizes="(max-width: 1440px) 100vw, 1440px" focus="70% 45%" />
+          <div className="cta-shade" aria-hidden="true" />
+          <div className="cta-copy">
+            <h2 id="cta-title">Make today count</h2>
+            <p>Find a piece that earns its place, or a start line worth getting up early for.</p>
+            <div className="hero-actions">
+              <Link href="/products" className="btn btn-glass">Shop the collection</Link>
+              <Link href="/events" className="btn btn-glass-dark">Browse events</Link>
             </div>
           </div>
         </div>
@@ -221,30 +219,26 @@ export default async function Home() {
       </section>
 
       {/* Volunteer */}
-      <section className="wrap-wide edge" aria-labelledby="vol-title" style={{ paddingTop: 0 }}>
-        <div className="vol-cta" {...reveal()}>
-          <div>
+      <section className="edge" aria-labelledby="vol-title" style={{ paddingBottom: "var(--edge)" }}>
+        <div className="wrap-wide vol-feature" {...reveal()}>
+          <Media tone={3} photo={VOLUNTEER_PHOTO} credit className="vol-feature-photo" sizes="(max-width: 860px) 100vw, 50vw" focus="50% 40%" />
+          <div className="vol-feature-copy">
             <p className="eyebrow">Volunteer</p>
-            <h2 id="vol-title">Be part of the day</h2>
-            <p>Our events run on volunteers. Marshal a course, cheer at a water station or hand out medals at the finish, and get a free entry after two events.</p>
-          </div>
-          <div className="hero-actions">
-            <Link href="/volunteer" className="btn btn-glass">Volunteer with us</Link>
+            <h2 id="vol-title" className="display h-section">Be part of the day</h2>
+            <p className="vol-feature-lede">Every Podium event runs on volunteers. Marshal a course, cheer at a water station or hand out medals at the finish. No experience needed for most roles.</p>
+            <ul className="vol-feature-perks">
+              <li><span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M8 4L3 8l3 3 2-1v10h8V10l2 1 3-3-5-4c-1 1.4-2.3 2-4 2s-3-.6-4-2z" /></svg></span>A volunteer tee to keep</li>
+              <li><span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 11h14a0 0 0 010 0v1a6 6 0 01-6 6h-2a6 6 0 01-6-6v-1zM18 12h1.5a2 2 0 010 4H17M8 4v3M12 3v4" /></svg></span>Breakfast or lunch on the day</li>
+              <li><span aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z" /><path d="M14 8v10" strokeDasharray="2 2" /></svg></span>A free entry after two events</li>
+            </ul>
+            <div className="vol-feature-actions">
+              <Link href="/volunteer" className="btn btn-ink">Volunteer with us</Link>
+              <Link href="/volunteer#roles" className="btn btn-line">See the roles</Link>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Closing */}
-      <section className="edge" aria-labelledby="cta-title">
-        <div className="wrap-wide cta" {...reveal()}>
-          <h2 id="cta-title">Make today count</h2>
-          <p>Find a piece that earns its place, or a start line worth getting up early for.</p>
-          <div className="hero-actions">
-            <Link href="/products" className="btn btn-ink">Shop the collection</Link>
-            <Link href="/events" className="btn btn-line">Browse events</Link>
-          </div>
-        </div>
-      </section>
     </>
   );
 }

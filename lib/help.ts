@@ -89,7 +89,7 @@ export const HELP: HelpTopic[] = [
   {
     id: "newsletter", title: "Newsletter", intro: "Race-day notes by email.",
     items: [
-      { q: "How do I sign up?", a: "Use the email box in the footer. Sign-up isn't live yet, so for now your email isn't stored." },
+      { q: "How do I sign up?", a: "Use the Race-day notes form at the bottom of every page: add your first name, last name and email address, then press Subscribe. Sign-up isn't live yet, so for now your details aren't stored." },
     ],
   },
   {

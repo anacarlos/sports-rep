@@ -27,30 +27,32 @@ const COLUMNS: { title: string; links: { label: string; href: string; download?:
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="footer-grid">
-        <div className="footer-top">
-          <div>
-            <div className="footer-word">{SITE.wordmark}</div>
-            <p>{SITE.tagline}</p>
+      <Newsletter />
+      <div className="footer-main">
+        <div className="footer-inner">
+          <div className="footer-grid">
+            <div className="footer-brand">
+              <div className="footer-word">{SITE.wordmark}</div>
+              <p>{SITE.tagline} Kit that earns its place, and start lines worth getting up early for.</p>
+            </div>
+            {COLUMNS.map((col) => (
+              <nav key={col.title} className="footer-col" aria-labelledby={`footer-${col.title}`}>
+                <h2 id={`footer-${col.title}`}>{col.title}</h2>
+                <ul>
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      {l.download ? <a href={l.href} download>{l.label}</a> : <Link href={l.href}>{l.label}</Link>}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
-          <Newsletter />
+          <div className="footer-bottom">
+            <span>© 2026 {SITE.wordmark}</span>
+            <span>Demo content: products, events and sales figures are illustrative.</span>
+          </div>
         </div>
-        {COLUMNS.map((col) => (
-          <nav key={col.title} className="footer-col" aria-labelledby={`footer-${col.title}`}>
-            <h2 id={`footer-${col.title}`}>{col.title}</h2>
-            <ul>
-              {col.links.map((l) => (
-                <li key={l.label}>
-                  {l.download ? <a href={l.href} download>{l.label}</a> : <Link href={l.href}>{l.label}</Link>}
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
-      </div>
-      <div className="footer-bottom">
-        <span>© 2026 {SITE.wordmark}</span>
-        <span>Demo content: products, events and sales figures are illustrative.</span>
       </div>
     </footer>
   );
