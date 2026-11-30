@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EventCard, ProductCard } from "@/components/Cards";
 import { Media } from "@/components/Media";
+import { ParallaxHero } from "@/components/ParallaxHero";
 import { initials, reviewDate } from "@/components/Reviews";
 import { Stars } from "@/components/Stars";
 import { compact, filterEvents, getEvent, getProduct, type Photo } from "@/lib/catalog";
@@ -67,7 +68,7 @@ export default async function Home() {
     <>
       {/* Hero */}
       <section className="edge" style={{ paddingTop: 4 }} aria-labelledby="hero-title">
-        <div className="hero">
+        <ParallaxHero className="hero">
           <Media tone={2} photo={HERO_PHOTO} credit priority sizes="(max-width: 640px) 1px, (max-width: 1100px) 160vw, 100vw" className="hero-media" focus="50% 22%" />
           <div className="hero-shade" />
           <div className="hero-copy">
@@ -78,7 +79,7 @@ export default async function Home() {
               <Link href="/events" className="btn btn-glass-dark">Find an event</Link>
             </div>
           </div>
-        </div>
+        </ParallaxHero>
       </section>
 
       {/* Trust bar */}
