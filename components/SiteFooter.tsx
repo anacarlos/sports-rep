@@ -21,7 +21,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; download?:
       { label: "Reviews CSV", href: "/api/export/feedback", download: true },
     ],
   },
-  { title: "Explore", links: [{ label: "Search", href: "/search" }, { label: "Home", href: "/" }] },
+  { title: "Explore", links: [{ label: "Workout plans", href: "/training" }, { label: "Search", href: "/search" }, { label: "Home", href: "/" }] },
 ];
 
 export function SiteFooter() {

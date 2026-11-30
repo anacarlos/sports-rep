@@ -537,6 +537,38 @@ h1, h2, h3, p { margin: 0; }
 .nf-way .trust-icon { background: var(--bg); border-color: transparent; }
 .nf-way p.muted { margin: 0; font-size: 15px; line-height: 1.5; }
 
+/* ---------------------------------------------------------------- workout plans */
+.plans { display: flex; flex-direction: column; gap: 20px; }
+.plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(28px, 4vw, 64px); padding: clamp(24px, 3.4vw, 44px); border-radius: 32px; background: var(--band); scroll-margin-top: 96px; }
+.plan-side { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.plan-side .pill { background: var(--bg); }
+.plan-side .pill::before { content: ""; width: 7px; height: 7px; margin-right: 8px; border-radius: 999px; }
+.level-beginner::before { background: var(--sage); }
+.level-intermediate::before { background: var(--rose); }
+.level-advanced::before { background: var(--umber); }
+.plan-name { font-size: clamp(32px, 3.4vw, 46px); line-height: 1.05; }
+.plan-goal { margin: 0; font-size: 17px; line-height: 1.5; max-width: 420px; }
+.plan-stats { display: grid; grid-template-columns: repeat(3, auto); gap: 12px 28px; margin: 0; }
+.plan-stats dt { font-size: 13px; color: var(--muted); }
+.plan-stats dd { margin: 4px 0 0; font-size: 15px; font-weight: 500; }
+.plan-event { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 16px 20px; border-radius: 22px; background: var(--bg); font-size: 14px; color: var(--ink); transition: transform 0.5s var(--ease); }
+.plan-event:hover { color: var(--ink); transform: translateY(-2px); }
+.plan-event b { font-size: 16px; font-weight: 500; }
+.plan-label { margin: 0 0 10px; font-size: 12px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.plan-kit { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.plan-kit a { display: inline-flex; align-items: center; gap: 10px; padding: 4px 14px 4px 4px; border-radius: 999px; background: var(--bg); font-size: 14px; color: var(--ink); }
+.plan-kit a:hover { color: var(--ink); background: var(--surface); }
+.plan-kit .media { width: 36px; height: 36px; flex: none; border-radius: 999px; }
+.plan-main { display: flex; flex-direction: column; gap: 28px; }
+.plan-main .prep li:first-child { border-top: 0; padding-top: 4px; }
+.plan .faq details { border-color: rgb(21 23 15 / 0.1); }
+.plan-week { list-style: none; margin: 0; padding: 0 0 6px; }
+.plan-week li { display: flex; gap: 20px; padding: 10px 0; border-top: 1px solid var(--hairline); font-size: 15px; line-height: 1.45; color: var(--ink); }
+.plan-week li:first-child { border-top: 0; }
+.plan-week li span:first-child { width: 40px; flex: none; color: var(--muted); }
+.plan-week li.rest span:last-child { color: var(--muted); }
+@media (max-width: 520px) { .plan-stats { grid-template-columns: repeat(2, auto); } }
+
 /* ---------------------------------------------------------------- scroll reveal (fade in up) */
 html.js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity 1.2s var(--ease), transform 1.2s var(--ease); transition-delay: var(--reveal-delay, 0ms); }
 html.js [data-reveal].is-visible { opacity: 1; transform: none; }

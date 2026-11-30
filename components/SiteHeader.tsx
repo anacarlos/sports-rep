@@ -9,6 +9,7 @@ import { useShop } from "./ShopProvider";
 const NAV = [
   { href: "/products", label: "Collection" },
   { href: "/events", label: "Events" },
+  { href: "/training", label: "Training" },
   { href: "/insights", label: "Insights" },
 ];
 
