@@ -2,15 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { SITE } from "@/lib/catalog";
+import { useEffect, useId, useRef, useState } from "react";
+import { events, SITE } from "@/lib/catalog";
+import { PLAN_SPORTS } from "@/lib/training";
 import { useShop } from "./ShopProvider";
 
-const NAV = [
+const NAV_BEFORE = [
   { href: "/products", label: "Collection" },
   { href: "/events", label: "Events" },
-  { href: "/training", label: "Training" },
-  { href: "/insights", label: "Insights" },
+];
+const NAV_AFTER = [{ href: "/insights", label: "Insights" }];
+
+/** Everything in the Guides menu: the workout plans and each event's "Plan your day" guide. */
+const GUIDES = [
+  {
+    title: "Workout plans",
+    all: { href: "/training", label: "All workout plans" },
+    links: PLAN_SPORTS.map((s) => ({ href: `/training?sport=${s}`, label: `${s} plans`, note: "Beginner to advanced" })),
+  },
+  {
+    title: "Event guides",
+    all: { href: "/events", label: "All events" },
+    links: [...events].sort((a, b) => a.date.localeCompare(b.date)).map((e) => ({ href: `/events/${e.slug}#plan`, label: e.name, note: `Getting there, prep and FAQs · ${e.city}` })),
+  },
 ];
 
 export function SearchIcon({ size = 16 }: { size?: number }) {
@@ -22,10 +36,15 @@ export function SearchIcon({ size = 16 }: { size?: number }) {
   );
 }
 
+const Chevron = () => (
+  <svg className="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+);
+
 export function SiteHeader() {
   const pathname = usePathname();
   const { bagCount, openBag } = useShop();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -37,17 +56,27 @@ export function SiteHeader() {
     document.body.style.overflow = "hidden";
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [menuOpen]);
+  // A firmer background once the page scrolls under the header.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const active = (href: string) => pathname.startsWith(href);
+  const navLink = (n: { href: string; label: string }) => (
+    <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}>{n.label}</Link>
+  );
 
   return (
-    <header className="site-header">
+    <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
       <div className="header-inner">
         <Link href="/" className="wordmark" aria-label={`${SITE.name}, home`}>{SITE.wordmark}</Link>
         <nav className="main-nav" aria-label="Main">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}>{n.label}</Link>
-          ))}
+          {NAV_BEFORE.map(navLink)}
+          <GuidesMenu pathname={pathname} />
+          {NAV_AFTER.map(navLink)}
         </nav>
         <div className="header-actions">
           <Link href="/search" className="icon-circle" aria-label="Search"><SearchIcon /></Link>
@@ -66,14 +95,97 @@ export function SiteHeader() {
             <span className="wordmark">{SITE.wordmark}</span>
             <button ref={closeRef} type="button" className="icon-circle" onClick={() => setMenuOpen(false)} aria-label="Close menu" style={{ fontSize: 22 }}>×</button>
           </div>
-          <nav aria-label="Menu">
-            {[{ href: "/", label: "Home" }, ...NAV, { href: "/search", label: "Search" }].map((n) => (
+          <nav aria-label="Menu" className="menu-sheet-nav">
+            {[{ href: "/", label: "Home" }, ...NAV_BEFORE].map((n) => (
               <Link key={n.href} href={n.href} aria-current={(n.href === "/" ? pathname === "/" : active(n.href)) ? "page" : undefined}>{n.label}</Link>
             ))}
+            <MobileGuides pathname={pathname} onNavigate={() => setMenuOpen(false)} />
+            {[...NAV_AFTER, { href: "/search", label: "Search" }].map(navLink)}
           </nav>
           <p>{SITE.tagline}</p>
         </div>
       )}
     </header>
+  );
+}
+
+/** Desktop drop-down. Opens on click or hover; Escape, clicking outside or tabbing away closes it. */
+function GuidesMenu({ pathname }: { pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const panelId = useId();
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => { if (!wrapRef.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btnRef.current?.focus(); } };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+  const hover = (next: boolean) => (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setOpen(next), next ? 80 : 220);
+  };
+
+  return (
+    <div
+      ref={wrapRef} className="nav-drop"
+      onPointerEnter={hover(true)} onPointerLeave={hover(false)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false); }}
+    >
+      <button
+        ref={btnRef} type="button" className="nav-drop-btn" aria-expanded={open} aria-controls={panelId}
+        data-current={pathname.startsWith("/training") || undefined} onClick={() => setOpen((o) => !o)}
+      >
+        Guides <Chevron />
+      </button>
+      <div id={panelId} className="nav-panel" hidden={!open}>
+        <p className="nav-panel-intro">Free guides to help you train, choose kit and plan your event day.</p>
+        <div className="nav-panel-cols">
+          {GUIDES.map((g) => (
+            <div key={g.title}>
+              <p className="nav-panel-title">{g.title}</p>
+              <ul>
+                {g.links.map((l) => (
+                  <li key={l.href}><Link href={l.href} onClick={() => setOpen(false)}><b>{l.label}</b><span>{l.note}</span></Link></li>
+                ))}
+              </ul>
+              <Link href={g.all.href} className="nav-panel-all" onClick={() => setOpen(false)}>{g.all.label} →</Link>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The same guides inside the mobile menu, as an expandable section. */
+function MobileGuides({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {
+  const [open, setOpen] = useState(pathname.startsWith("/training"));
+  const id = useId();
+  return (
+    <div className="menu-guides">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
+        Guides <Chevron />
+      </button>
+      <div id={id} hidden={!open}>
+        {GUIDES.map((g) => (
+          <div key={g.title} className="menu-guides-group">
+            <p>{g.title}</p>
+            <ul>
+              {g.links.map((l) => <li key={l.href}><Link href={l.href} onClick={onNavigate}>{l.label}</Link></li>)}
+              <li><Link href={g.all.href} onClick={onNavigate} className="all">{g.all.label} →</Link></li>
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

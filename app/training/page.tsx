@@ -25,7 +25,8 @@ export default async function TrainingPage({ searchParams }: { searchParams: SP 
         <h1 className="display h-page">Workout plans</h1>
         <p className="lede">Plans for running, swimming and hiking, from your first steps to your longest days. Each one shows a typical week, how it builds and the kit that suits it.</p>
       </div>
-      <TrainingBrowser initial={initial} />
+      {/* Keyed so a link to another sport (e.g. from the Guides menu) resets the tabs. */}
+      <TrainingBrowser key={initial} initial={initial} />
       <p className="note" style={{ marginTop: 56 }}>
         These plans are general guidance, not medical advice. If you&apos;re new to exercise, returning from injury or have a health condition, check with a doctor first. Swap sessions around to fit your week, and take an extra rest day whenever you need one.
       </p>

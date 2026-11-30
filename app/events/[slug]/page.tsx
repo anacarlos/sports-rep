@@ -106,7 +106,7 @@ export default async function EventPage({ params }: { params: Params }) {
         </div>
       </section>
 
-      <section className="wrap section" aria-labelledby="plan-title" style={{ paddingBottom: 0 }}>
+      <section id="plan" className="wrap section" aria-labelledby="plan-title" style={{ paddingBottom: 0 }}>
         <div className="head-row" data-reveal="">
           <div><p className="eyebrow">Before you go</p><h2 id="plan-title" className="display h-section">Plan your day</h2></div>
         </div>
