@@ -18,7 +18,7 @@ export const HELP: HelpTopic[] = [
     id: "shop", title: "Shopping the collection", intro: "Browsing, sizes, the bag and delivery.",
     items: [
       { q: "How do I find the right piece?", a: "On the Collection page, filter by sport (Run, Train, Court, Swim, Cycle, Layers), search by name or colour, and sort by price or rating. Your choices are kept in the address, so you can share a filtered view.", links: [["Browse the collection", "/products"]] },
-      { q: "How do I choose a size?", a: "Every piece has a Size guide on its page, with measurements in centimetres and a note on how it fits. Reviews also show whether people found it small, true to size or large." },
+      { q: "How do I choose a size?", a: "Press Find your size on any piece's page and enter your measurements in centimetres: it suggests a size from that piece's chart and can select it for you. The Size guide below has the full chart, and reviews show whether people found it small, true to size or large." },
       { q: "What is it made of, and how do I wash it?", a: "Open Materials and care on the piece's page for the fabric and washing instructions." },
       { q: "What happens when I add something to my bag?", a: "It's saved in your browser on this device, so it's still there when you come back. Open the bag from the header to see the total or remove items." },
       { q: "Can I check out?", a: "Not yet. Checkout isn't open, so nothing is charged and no order is placed. Your bag is a preview." },
@@ -33,6 +33,7 @@ export const HELP: HelpTopic[] = [
       { q: "Can I add an event to my calendar?", a: "Yes. Press Add to calendar on any event page to download a calendar file with the right UK times and a reminder the day before. It works with Apple, Google and Outlook calendars." },
       { q: "How do I get ready for the day?", a: "Each event page has a Plan your day section with how to get there, a training outline with a countdown, and answers to common questions. You can also jump to it from the Guides menu." },
       { q: "What should I wear?", a: "Every event page suggests a few pieces under What we'd wear, chosen for that sport and the conditions." },
+      { q: "Can I volunteer?", a: "Yes, we'd love that. Roles include course marshal, water station, registration, finish line and water safety. Volunteers get a tee, food on the day and a free entry after two events. Sign-up isn't open yet, so the form doesn't save anything for now.", links: [["Volunteer", "/volunteer"]] },
       { q: "Can I transfer my place, or get a refund?", a: "Places can be transferred to someone else up to 14 days before, at no cost. If we cancel an event, you get a full refund." },
     ],
   },

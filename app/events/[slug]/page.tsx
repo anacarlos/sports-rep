@@ -145,6 +145,19 @@ export default async function EventPage({ params }: { params: Params }) {
         </section>
       )}
 
+      <section className="wrap section" aria-labelledby="vol-title" style={{ paddingBottom: 0 }}>
+        <div className="vol-cta" data-reveal="">
+          <div>
+            <p className="eyebrow">Volunteer</p>
+            <h2 id="vol-title">Help out on the day</h2>
+            <p>Not racing? Join the crew that makes {e.name} happen. Most roles need no experience, and you&apos;re fed, briefed and thanked with a free entry after two events.</p>
+          </div>
+          <div className="hero-actions">
+            <Link href={`/volunteer?event=${e.slug}#sign-up`} className="btn btn-glass">Volunteer at this event</Link>
+          </div>
+        </div>
+      </section>
+
       <Reviews targetType="event" targetSlug={e.slug} prompt="Been before? Tell others what the day was like." />
     </>
   );

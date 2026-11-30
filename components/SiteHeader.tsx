@@ -30,6 +30,7 @@ const GUIDES = [
 /** Extra links shown under the Guides columns. */
 const MORE = [
   { href: "/locations", label: "Locations", note: "Where events happen" },
+  { href: "/volunteer", label: "Volunteer", note: "Help out at an event" },
   { href: "/help", label: "Help centre", note: "Answers about every part of Podium" },
 ];
 
@@ -111,7 +112,7 @@ export function SiteHeader() {
               <Link key={n.href} href={n.href} aria-current={(n.href === "/" ? pathname === "/" : active(n.href)) ? "page" : undefined}>{n.label}</Link>
             ))}
             <MobileGuides pathname={pathname} onNavigate={() => setMenuOpen(false)} />
-            {[...NAV_AFTER, { href: "/locations", label: "Locations" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }, { href: "/login", label: "Sign in" }].map(navLink)}
+            {[...NAV_AFTER, { href: "/locations", label: "Locations" }, { href: "/volunteer", label: "Volunteer" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }, { href: "/login", label: "Sign in" }].map(navLink)}
           </nav>
           <p>{SITE.tagline}</p>
         </div>
@@ -153,7 +154,7 @@ function GuidesMenu({ pathname }: { pathname: string }) {
     >
       <button
         ref={btnRef} type="button" className="nav-drop-btn" aria-expanded={open} aria-controls={panelId}
-        data-current={["/training", "/locations", "/help"].some((p) => pathname.startsWith(p)) || undefined} onClick={() => setOpen((o) => !o)}
+        data-current={["/training", "/locations", "/volunteer", "/help"].some((p) => pathname.startsWith(p)) || undefined} onClick={() => setOpen((o) => !o)}
       >
         Guides <Chevron />
       </button>

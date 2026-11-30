@@ -87,7 +87,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               </div>
               <p className="desc">{p.description}</p>
             </div>
-            <ProductPurchase slug={p.slug} name={p.name} price={p.price} colours={p.colours} />
+            <ProductPurchase slug={p.slug} name={p.name} price={p.price} colours={p.colours} sizing={info && { chart: info.chart, fit: info.fit }} />
             <ul className="features">
               {p.features.map((f) => <li key={f}>{f}</li>)}
               <li className="plain">Delivery and returns are confirmed at checkout.</li>

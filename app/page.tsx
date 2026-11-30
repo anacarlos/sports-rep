@@ -4,12 +4,20 @@ import { EventCard, ProductCard } from "@/components/Cards";
 import { Media } from "@/components/Media";
 import { initials, reviewDate } from "@/components/Reviews";
 import { Stars } from "@/components/Stars";
-import { compact, eventDate, filterEvents, getEvent, getProduct, money } from "@/lib/catalog";
+import { compact, eventDate, filterEvents, getEvent, getProduct, money, type Photo } from "@/lib/catalog";
 import { ratingsFrom } from "@/lib/ratings";
 import { reveal } from "@/lib/reveal";
 import { getSiteStats } from "@/lib/stats";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** Hero photo: friends running together along a beach. Unsplash lists it under its own account. */
+const HERO_PHOTO: Photo = {
+  id: "1540539234-c14a20fb7c7b",
+  alt: "A group of friends running together along a sandy beach on a bright morning",
+  author: "Unsplash",
+  username: "unsplash",
+};
 
 const Arrow = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
@@ -50,6 +58,7 @@ export default async function Home() {
       {/* Hero */}
       <section className="edge" style={{ paddingTop: 4 }} aria-labelledby="hero-title">
         <div className="hero">
+          <Media tone={2} photo={HERO_PHOTO} credit priority sizes="(max-width: 640px) 1px, (max-width: 1100px) 160vw, 100vw" className="hero-media" focus="50% 22%" />
           <div className="hero-shade" />
           <div className="hero-copy">
             <h1 id="hero-title" {...reveal(0)}>Move well. Feel better.</h1>
@@ -209,6 +218,20 @@ export default async function Home() {
             );
           })}
         </ul>
+      </section>
+
+      {/* Volunteer */}
+      <section className="wrap-wide edge" aria-labelledby="vol-title" style={{ paddingTop: 0 }}>
+        <div className="vol-cta" {...reveal()}>
+          <div>
+            <p className="eyebrow">Volunteer</p>
+            <h2 id="vol-title">Be part of the day</h2>
+            <p>Our events run on volunteers. Marshal a course, cheer at a water station or hand out medals at the finish, and get a free entry after two events.</p>
+          </div>
+          <div className="hero-actions">
+            <Link href="/volunteer" className="btn btn-glass">Volunteer with us</Link>
+          </div>
+        </div>
       </section>
 
       {/* Closing */}

@@ -2,10 +2,15 @@
 
 import { useState } from "react";
 import { COLOURS, money, SIZES, type ColourName } from "@/lib/catalog";
+import { SizeFinder, type SizeChart } from "./SizeFinder";
 import { useShop } from "./ShopProvider";
 
 /** Colour, size and "Add to bag" from the design. The bag is a browser-only preview. */
-export function ProductPurchase({ slug, name, price, colours }: { slug: string; name: string; price: number; colours: ColourName[] }) {
+export function ProductPurchase({ slug, name, price, colours, sizing }: {
+  slug: string; name: string; price: number; colours: ColourName[];
+  /** The piece's size chart and fit note, for "Find your size". */
+  sizing?: { chart: SizeChart; fit: string };
+}) {
   const { addToBag, toast } = useShop();
   const [colour, setColour] = useState(0);
   const [size, setSize] = useState<string>("M");
@@ -21,12 +26,13 @@ export function ProductPurchase({ slug, name, price, colours }: { slug: string; 
         </div>
       </div>
       <div>
-        <p className="option-label" id="size-label"><b>Size</b></p>
+        <p className="option-label" id="size-label"><b>Size</b> <span className="muted">— {size}</span></p>
         <div className="sizes" role="radiogroup" aria-labelledby="size-label">
           {SIZES.map((z) => (
             <button key={z} type="button" role="radio" aria-checked={z === size} className="size" onClick={() => setSize(z)}>{z}</button>
           ))}
         </div>
+        {sizing && <SizeFinder chart={sizing.chart} fit={sizing.fit} onPick={(s) => { setSize(s); toast(`Size ${s} selected`); }} />}
       </div>
       <button
         type="button" className="btn btn-ink btn-block"
