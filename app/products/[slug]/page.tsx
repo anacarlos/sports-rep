@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProductCard } from "@/components/Cards";
-import { FeedbackSection } from "@/components/FeedbackSection";
 import { JsonLd } from "@/components/JsonLd";
-import { Photo } from "@/components/Photo";
+import { Media } from "@/components/Media";
+import { ProductPurchase } from "@/components/ProductPurchase";
+import { Reviews } from "@/components/Reviews";
 import { Stars } from "@/components/Stars";
-import { formatPrice, getProduct, products, SITE } from "@/lib/catalog";
+import { getProduct, money, photoUrl, products, SITE } from "@/lib/catalog";
 import { getFeedbackFor, summarise } from "@/lib/feedback";
-import { getRatings, NO_RATING } from "@/lib/ratings";
 
 type Params = Promise<{ slug: string }>;
 
@@ -17,24 +16,21 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const product = getProduct((await params).slug);
-  if (!product) return { title: "Product not found" };
+  const p = getProduct((await params).slug);
+  if (!p) return { title: "Piece not found" };
   return {
-    title: `${product.name} · ${product.category}`,
-    description: product.description,
-    alternates: { canonical: `/products/${product.slug}` },
-    openGraph: { type: "website", title: product.name, description: product.description, url: `/products/${product.slug}` },
+    title: `${p.name} · ${p.category}`,
+    description: p.description,
+    alternates: { canonical: `/products/${p.slug}` },
+    openGraph: { title: p.name, description: p.description, url: `/products/${p.slug}` },
   };
 }
 
 export default async function ProductPage({ params }: { params: Params }) {
-  const product = getProduct((await params).slug);
-  if (!product) notFound();
-
-  const reviews = await getFeedbackFor("product", product.slug);
+  const p = getProduct((await params).slug);
+  if (!p) notFound();
+  const reviews = await getFeedbackFor("product", p.slug);
   const { average, count } = summarise(reviews);
-  const ratings = await getRatings("product");
-  const related = products.filter((p) => p.category === product.category && p.slug !== product.slug).slice(0, 3);
 
   return (
     <>
@@ -42,81 +38,60 @@ export default async function ProductPage({ params }: { params: Params }) {
         data={{
           "@context": "https://schema.org",
           "@type": "Product",
-          name: product.name,
-          description: product.description,
-          image: `${SITE.url}${product.image}`,
-          category: product.category,
+          name: p.name,
+          description: p.description,
+          category: p.category,
           brand: { "@type": "Brand", name: SITE.name },
-          offers: { "@type": "Offer", price: product.price, priceCurrency: "EUR", availability: "https://schema.org/InStock", url: `${SITE.url}/products/${product.slug}` },
+          ...(p.photo && { image: photoUrl(p.photo, 1200) }),
+          offers: { "@type": "Offer", price: p.price, priceCurrency: "GBP", availability: "https://schema.org/PreOrder", url: `${SITE.url}/products/${p.slug}` },
           ...(count > 0 && {
             aggregateRating: { "@type": "AggregateRating", ratingValue: average.toFixed(1), reviewCount: count },
             review: reviews.slice(0, 5).map((r) => ({
-              "@type": "Review",
-              author: { "@type": "Person", name: r.name },
-              datePublished: r.createdAt.slice(0, 10),
-              reviewBody: r.body,
+              "@type": "Review", author: { "@type": "Person", name: r.name }, datePublished: r.createdAt.slice(0, 10), reviewBody: r.body,
               reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
             })),
           }),
         }}
       />
-
-      <section className="section-tight">
-        <div className="container">
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <ol>
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/products">Collection</Link></li>
-              <li><Link href={`/products?category=${product.category}`}>{product.category}</Link></li>
-              <li aria-current="page">{product.name}</li>
-            </ol>
-          </nav>
-
-          <div className="detail-grid">
-            <div className="detail-sticky">
-              <div className="detail-media ratio-portrait">
-                <Photo src={product.image} alt={product.imageAlt} sizes="(max-width: 860px) 100vw, 560px" priority />
-              </div>
+      <section className="wrap" style={{ paddingTop: 28 }}>
+        <nav aria-label="Breadcrumb">
+          <ol className="crumbs">
+            <li><Link href="/products">Collection</Link></li>
+            <li><Link href={`/products?category=${p.category}`}>{p.category}</Link></li>
+            <li aria-current="page">{p.name}</li>
+          </ol>
+        </nav>
+        <div className="detail">
+          <div className="gallery" data-reveal="">
+            <Media tone={p.tone} photo={p.photo} credit className="main" sizes="(max-width: 860px) 100vw, 600px" priority />
+            <div className="thumbs" aria-hidden="true">
+              {/* Detail crops of the same photo, as in the design's three detail tiles. */}
+              <Media tone={p.tone} photo={p.photo} decorative sizes="(max-width: 860px) 60vw, 420px" focus="50% 25%" zoom={1.7} />
+              <Media tone={p.tone} photo={p.photo} decorative sizes="(max-width: 860px) 60vw, 420px" focus="50% 55%" zoom={1.4} />
+              <Media tone={p.tone} photo={p.photo} decorative sizes="(max-width: 860px) 60vw, 420px" focus="40% 85%" zoom={2} />
             </div>
-
-            <div className="detail-info">
-              <div className="card-meta"><span className="tag">{product.category}</span><span>{product.sport}</span></div>
-              <h1>{product.name}</h1>
-              <a href="#feedback" className="stars-link"><Stars value={average} count={count} /></a>
-              <p className="price">{formatPrice(product.price)}</p>
-              <p className="lede">{product.description}</p>
-
-              <div>
-                <h2 className="detail-label">Colours</h2>
-                <ul className="swatches">{product.colors.map((c) => <li key={c}>{c}</li>)}</ul>
+          </div>
+          <div className="buy" data-reveal="">
+            <div>
+              <span className="pill">{p.category}</span>
+              <h1>{p.name}</h1>
+              <div className="price-row">
+                <span className="price">{money(p.price)}</span>
+                <a href="#reviews" className="rating">
+                  {count > 0 ? <><Stars value={average} /> {average.toFixed(1)} ({count})</> : "No reviews yet"}
+                </a>
               </div>
-
-              <div>
-                <h2 className="detail-label">Details</h2>
-                <ul className="checklist">{product.details.map((d) => <li key={d}>{d}</li>)}</ul>
-              </div>
-
-              <div className="hero-actions" style={{ marginTop: 4 }}>
-                <a href="#feedback" className="btn btn-primary">Write a review</a>
-                <Link href="/products" className="btn btn-ghost">Back to collection</Link>
-              </div>
+              <p className="desc">{p.description}</p>
             </div>
+            <ProductPurchase slug={p.slug} name={p.name} price={p.price} colours={p.colours} />
+            <ul className="features">
+              {p.features.map((f) => <li key={f}>{f}</li>)}
+              <li className="plain">Delivery and returns are confirmed at checkout.</li>
+            </ul>
           </div>
         </div>
       </section>
-
-      <FeedbackSection targetType="product" targetSlug={product.slug} targetName={product.name} />
-
-      {related.length > 0 && (
-        <section className="section-tight" aria-labelledby="related-title">
-          <div className="container">
-            <div className="section-head"><h2 id="related-title">You may also like</h2></div>
-            <div className="grid grid-products">
-              {related.map((p) => <ProductCard key={p.slug} product={p} rating={ratings[p.slug] ?? NO_RATING} />)}
-            </div>
-          </div>
-        </section>
-      )}
+      <Reviews targetType="product" targetSlug={p.slug} prompt="How did it wear? Your notes help others choose well." />
     </>
   );
 }

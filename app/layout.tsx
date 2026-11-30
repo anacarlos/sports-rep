@@ -1,21 +1,24 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Inter, Inter_Tight } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { JsonLd } from "@/components/JsonLd";
+import { ScrollReveal } from "@/components/ScrollReveal";
+import { ShopProvider } from "@/components/ShopProvider";
 import { SITE } from "@/lib/catalog";
 import "./globals.css";
 
 // Light, airy display face for headings; Inter for body copy.
-const display = Inter_Tight({ subsets: ["latin"], weight: ["300", "400"], variable: "--font-display-face", display: "swap" });
+const display = Inter_Tight({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-display-face", display: "swap" });
 const body = Inter({ subsets: ["latin"], variable: "--font-body-face", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name}: Premium Sportswear & Signature Events`, template: `%s | ${SITE.name}` },
+  title: { default: `${SITE.name}: Considered Sportswear & Curated Events`, template: `%s | ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
-  keywords: ["sportswear", "luxury activewear", "running shoes", "sports events", "marathon", "trail running", "tennis"],
+  keywords: ["sportswear", "running clothing", "trail running", "tennis clothing", "half marathon", "sports events UK", "open water swim", "sportive"],
   openGraph: { type: "website", siteName: SITE.name, locale: "en_GB", url: "/" },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
@@ -49,9 +52,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             },
           }}
         />
-        <SiteHeader />
-        <main id="main" tabIndex={-1}>{children}</main>
-        <SiteFooter />
+        <ShopProvider>
+          <SiteHeader />
+          <main id="main" tabIndex={-1}>{children}</main>
+          <SiteFooter />
+        </ShopProvider>
+        <Suspense fallback={null}><ScrollReveal /></Suspense>
       </body>
     </html>
   );

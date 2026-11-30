@@ -1,135 +1,87 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { BarChart, LineChart } from "@/components/Charts";
-import { CATEGORIES, events, MONTHS, products } from "@/lib/catalog";
-import { getAllFeedback, summarise } from "@/lib/feedback";
-import { ratingsFrom } from "@/lib/ratings";
+import { DownloadIcon } from "@/components/CollectionBrowser";
+import { RevenueChart } from "@/components/RevenueChart";
+import { compact, fillPct, filterEvents, MONTH_YEARS, unitsByCategory } from "@/lib/catalog";
+import { getSiteStats } from "@/lib/stats";
 
 export const metadata: Metadata = {
   title: "Insights",
-  description: "Sales, ratings and event registration trends across the Podium collection and calendar, with CSV export.",
+  description: "Shop and event performance: revenue, pieces sold, event fill and ratings, with CSV export.",
   alternates: { canonical: "/insights" },
 };
 
-const eur = (n: number) => new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", notation: n >= 100000 ? "compact" : "standard", maximumFractionDigits: n >= 100000 ? 1 : 0 }).format(n);
+const gbp = (n: number) => "£" + (n >= 1_000_000 ? (n / 1_000_000).toFixed(2) + "m" : compact(n));
+const signed = (n: number) => (n >= 0 ? "+" : "") + n + "%";
 
 export default async function InsightsPage() {
-  const feedback = await getAllFeedback();
-  const overall = summarise(feedback);
-  const productRatings = ratingsFrom(feedback, "product");
+  const s = await getSiteStats();
+  const cats = unitsByCategory();
+  const maxCat = cats[0].units;
+  const evs = filterEvents({});
 
-  const monthly = MONTHS.map((label, i) => ({
-    label,
-    value: products.reduce((sum, p) => sum + p.monthlyUnits[i], 0),
-    detail: `${label} ${i === 0 ? 2025 : 2026}, units sold`,
-  }));
-  const totalUnits = monthly.reduce((a, d) => a + d.value, 0);
-  const revenue = products.reduce((sum, p) => sum + p.price * p.monthlyUnits.reduce((a, b) => a + b, 0), 0);
-
-  const byCategory = CATEGORIES.map((c) => ({
-    label: c,
-    value: products.filter((p) => p.category === c).reduce((s, p) => s + p.monthlyUnits.reduce((a, b) => a + b, 0), 0),
-  })).sort((a, b) => b.value - a.value);
-
-  const ratingBars = products
-    .filter((p) => productRatings[p.slug])
-    .map((p) => ({ label: p.name, value: productRatings[p.slug].average, detail: `${p.name} · ${productRatings[p.slug].count} review${productRatings[p.slug].count === 1 ? "" : "s"}` }))
-    .sort((a, b) => b.value - a.value);
-
-  const fill = events
-    .map((e) => ({ label: e.name, value: Math.round((e.registered / e.capacity) * 100), detail: `${e.name} · ${e.registered.toLocaleString("en-GB")} of ${e.capacity.toLocaleString("en-GB")}` }))
-    .sort((a, b) => b.value - a.value);
-
-  const peak = monthly.reduce((a, b) => (b.value > a.value ? b : a));
+  const kpis = [
+    { label: "Revenue", value: gbp(s.revenueTotal), delta: `${signed(s.revenueGrowth)} Nov vs Dec` },
+    { label: "Pieces sold", value: compact(s.piecesTotal), delta: `${signed(s.piecesGrowth)} Nov vs Dec` },
+    { label: "Average event fill", value: `${s.avgFill}%`, delta: `Across ${evs.length} events` },
+    { label: "Average rating", value: s.rating.toFixed(1), delta: `From ${s.reviews} reviews` },
+  ];
 
   return (
-    <>
-      <header className="page-hero">
-        <div className="container">
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <ol><li><Link href="/">Home</Link></li><li aria-current="page">Insights</li></ol>
-          </nav>
-          <h1>Insights</h1>
-          <p className="lede">How the collection is selling, what the community thinks and how quickly events are filling. Sales figures are demo data; ratings update live as feedback arrives.</p>
+    <section className="wrap page-top">
+      <div className="head-row" data-reveal="">
+        <div>
+          <p className="eyebrow">Dashboard</p>
+          <h1 className="display h-page">Insights</h1>
+          <p className="muted" style={{ marginTop: 16, fontSize: 16 }}>Shop and event performance · Dec 2025 – Nov 2026 · sales are demo data</p>
         </div>
-      </header>
+        <a className="btn btn-ink" style={{ height: 48, padding: "0 22px", fontSize: 14 }} href="/api/export/summary" download><DownloadIcon />Export summary CSV</a>
+      </div>
 
-      <section className="section-tight" aria-labelledby="kpi-title">
-        <div className="container">
-          <h2 id="kpi-title" className="sr-only">Key figures</h2>
-          <dl className="kpis">
-            <div className="kpi"><dt>Units sold</dt><dd>{totalUnits.toLocaleString("en-GB")}<span className="sub">last 12 months</span></dd></div>
-            <div className="kpi"><dt>Revenue</dt><dd>{eur(revenue)}<span className="sub">last 12 months</span></dd></div>
-            <div className="kpi"><dt>Average rating</dt><dd>{overall.average.toFixed(2)}<span className="sub">out of 5 across all items</span></dd></div>
-            <div className="kpi"><dt>Reviews</dt><dd>{overall.count.toLocaleString("en-GB")}<span className="sub">products and events</span></dd></div>
-          </dl>
-
-          <div className="chart-grid">
-            <article className="chart-card span-2" aria-labelledby="c1">
-              <div className="chart-head">
-                <div>
-                  <h2 id="c1">Units sold per month</h2>
-                  <p className="chart-sub">All products, Dec 2025 – Nov 2026. Peak in {peak.label} ({peak.value.toLocaleString("en-GB")} units).</p>
-                </div>
-                <a className="btn btn-ghost btn-sm" href="/api/export/products" download>Export CSV</a>
-              </div>
-              <LineChart data={monthly} valueHeader="Units sold" summary={`Line chart of monthly units sold, from ${monthly[0].value} in Dec 2025 to ${monthly[monthly.length - 1].value} in Nov 2026, peaking in ${peak.label}.`} />
-            </article>
-
-            <article className="chart-card" aria-labelledby="c2">
-              <div className="chart-head">
-                <div>
-                  <h2 id="c2">Units sold by category</h2>
-                  <p className="chart-sub">Last 12 months</p>
-                </div>
-              </div>
-              <BarChart data={byCategory} valueHeader="Units sold" summary={`Bar chart of units sold by category. ${byCategory.map((d) => `${d.label} ${d.value}`).join(", ")}.`} />
-            </article>
-
-            <article className="chart-card" aria-labelledby="c3">
-              <div className="chart-head">
-                <div>
-                  <h2 id="c3">Event registration</h2>
-                  <p className="chart-sub">Share of places taken</p>
-                </div>
-                <a className="btn btn-ghost btn-sm" href="/api/export/events" download>Export CSV</a>
-              </div>
-              <BarChart data={fill} max={100} valueHeader="% full" valueFormat="percent" summary={`Bar chart of event registration as a percentage of capacity. ${fill.map((d) => `${d.label} ${d.value}%`).join(", ")}.`} />
-            </article>
-
-            <article className="chart-card span-2" aria-labelledby="c4">
-              <div className="chart-head">
-                <div>
-                  <h2 id="c4">Average rating by product</h2>
-                  <p className="chart-sub">Out of 5, products with at least one review. Updates as feedback is posted.</p>
-                </div>
-                <a className="btn btn-ghost btn-sm" href="/api/export/feedback" download>Export CSV</a>
-              </div>
-              {ratingBars.length ? (
-                <BarChart data={ratingBars} max={5} valueHeader="Average rating" valueFormat="rating" summary={`Bar chart of average product rating out of 5. ${ratingBars.map((d) => `${d.label} ${d.value.toFixed(1)}`).join(", ")}.`} />
-              ) : (
-                <p className="muted">No product reviews yet.</p>
-              )}
-            </article>
+      <dl className="kpis" data-reveal="">
+        {kpis.map((k) => (
+          <div key={k.label} className="kpi">
+            <dt>{k.label}</dt>
+            <dd><span className="value">{k.value}</span><span className="delta">{k.delta}</span></dd>
           </div>
-        </div>
-      </section>
+        ))}
+      </dl>
 
-      <section className="section-tight" aria-labelledby="export-title">
-        <div className="container">
-          <div className="cta-band">
-            <div>
-              <h2 id="export-title">Export to CSV</h2>
-              <p>Download the full datasets for Excel, Numbers or Google Sheets. Filters on the collection and events pages carry through to their exports.</p>
-            </div>
-            <div className="export-list">
-              <a className="btn btn-light" href="/api/export/products" download>Products</a>
-              <a className="btn btn-light" href="/api/export/events" download>Events</a>
-              <a className="btn btn-light" href="/api/export/feedback" download>Feedback</a>
-            </div>
+      <RevenueChart revenue={s.revenue} months={MONTH_YEARS} />
+
+      <div className="insight-split" data-reveal="">
+        <div className="chart-card">
+          <div className="chart-card-head">
+            <div><h2 className="h-card">Pieces sold by category</h2><p>Units, last 12 months</p></div>
+            <a className="btn btn-sm" href="/api/export/categories" download>CSV</a>
           </div>
+          <ul className="cat-bars">
+            {cats.map((c) => (
+              <li key={c.category}>
+                <div className="row"><span>{c.category}</span><span>{c.units.toLocaleString("en-GB")}</span></div>
+                <div className="bar" aria-hidden="true"><span style={{ width: `${Math.round((c.units / maxCat) * 100)}%` }} /></div>
+              </li>
+            ))}
+          </ul>
         </div>
-      </section>
-    </>
+        <div className="chart-card" style={{ display: "flex", flexDirection: "column" }}>
+          <div className="chart-card-head">
+            <div><h2 className="h-card">Event fill</h2><p>Places sold of capacity, upcoming events</p></div>
+            <a className="btn btn-sm" href="/api/export/events" download>CSV</a>
+          </div>
+          <ul className="fill-cols">
+            {evs.map((e) => {
+              const p = fillPct(e);
+              return (
+                <li key={e.slug} aria-label={`${e.name}: ${p}% full`}>
+                  <b aria-hidden="true">{p}%</b>
+                  <div className="col" style={{ height: `${p}%` }} aria-hidden="true" />
+                  <span aria-hidden="true" title={e.name}>{e.name.split(" ")[0]}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
   );
 }

@@ -22,18 +22,20 @@ export async function submitFeedback(_prev: FeedbackState, formData: FormData): 
 
   // Honeypot: real visitors never see or fill this field.
   if (String(formData.get("website") ?? "") !== "") {
-    return { status: "success", message: "Thank you, your feedback has been posted." };
+    return { status: "success", message: "Thank you. Your review is live below." };
   }
 
   const exists = targetType === "product" ? getProduct(targetSlug) : targetType === "event" ? getEvent(targetSlug) : undefined;
   if (!exists) return { status: "error", message: "This item could not be found.", values };
 
   const errors: FeedbackState["errors"] = {};
-  if (name.length < 2 || name.length > 60) errors.name = "Please enter a name between 2 and 60 characters.";
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) errors.rating = "Please choose a rating from 1 to 5 stars.";
-  if (body.length < 10 || body.length > 1000) errors.body = "Please write between 10 and 1,000 characters.";
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) errors.rating = "Choose a rating from 1 to 5.";
+  if (name.length < 1) errors.name = "Add your name.";
+  else if (name.length > 60) errors.name = "Keep your name under 60 characters.";
+  if (body.length < 12) errors.body = "Tell us a little more (at least 12 characters).";
+  else if (body.length > 1000) errors.body = "Keep it under 1,000 characters.";
   if (Object.keys(errors).length) {
-    return { status: "error", message: "Please fix the highlighted fields.", errors, values };
+    return { status: "error", message: "Please check the highlighted fields.", errors, values };
   }
 
   await addFeedback({ targetType, targetSlug, name, rating, body });
@@ -42,5 +44,5 @@ export async function submitFeedback(_prev: FeedbackState, formData: FormData): 
   revalidatePath(`/${targetType}s`);
   revalidatePath("/insights");
   revalidatePath("/");
-  return { status: "success", message: "Thank you, your feedback has been posted." };
+  return { status: "success", message: "Thank you. Your review is live below." };
 }

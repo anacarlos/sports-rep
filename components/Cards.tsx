@@ -1,66 +1,52 @@
 import Link from "next/link";
-import { formatPrice, type Product, type SportsEvent } from "@/lib/catalog";
-import { Photo } from "./Photo";
+import { eventDate, fillPct, money, type Product, type SportsEvent } from "@/lib/catalog";
+import { Media } from "./Media";
 import { Stars } from "./Stars";
 
 type Rating = { average: number; count: number };
 
-export function ProductCard({ product, rating, headingLevel = "h3" }: { product: Product; rating?: Rating; headingLevel?: "h2" | "h3" }) {
-  const H = headingLevel;
+export function ProductCard({ product, rating, as: H = "h3" }: { product: Product; rating?: Rating; as?: "h2" | "h3" }) {
   return (
     <article className="card">
-      <div className="card-media ratio-portrait">
-        <Photo src={product.image} alt={product.imageAlt} sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 300px" />
+      <Media tone={product.tone} photo={product.photo} credit className="portrait" sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 300px">
+        <span className="media-tag">{product.category}</span>
+      </Media>
+      <div className="card-row">
+        <H className="card-title"><Link href={`/products/${product.slug}`}>{product.name}</Link></H>
+        <span style={{ fontSize: 15, whiteSpace: "nowrap" }}>{money(product.price)}</span>
       </div>
-      <div className="card-body">
-        <div className="card-meta">
-          <span className="tag">{product.category}</span>
-          <span>{product.sport}</span>
-        </div>
-        <H className="card-title">
-          <Link href={`/products/${product.slug}`}>{product.name}</Link>
-        </H>
-        <div className="card-foot">
-          <span className="price">{formatPrice(product.price)}</span>
-          {rating && <Stars value={rating.average} count={rating.count} size={14} />}
-        </div>
+      <div className="card-sub">
+        {rating && rating.count > 0 ? (
+          <>
+            <Stars value={rating.average} />
+            <span>{rating.average.toFixed(1)} ({rating.count})</span>
+          </>
+        ) : (
+          <span>No reviews yet</span>
+        )}
       </div>
     </article>
   );
 }
 
-export function EventCard({ event, rating, headingLevel = "h3" }: { event: SportsEvent; rating?: Rating; headingLevel?: "h2" | "h3" }) {
-  const H = headingLevel;
-  const d = new Date(event.date + "T12:00:00Z");
-  const fill = Math.round((event.registered / event.capacity) * 100);
-  const spotsLeft = event.capacity - event.registered;
+export function EventCard({ event, as: H = "h3" }: { event: SportsEvent; as?: "h2" | "h3" }) {
+  const d = eventDate(event);
+  const fill = fillPct(event);
   return (
-    <article className="card">
-      <div className="card-media ratio-wide">
-        <Photo src={event.image} alt={event.imageAlt} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 380px" />
-        <time className="date-chip" dateTime={event.date}>
-          <b>{d.getUTCDate()}</b>
-          <span>{d.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })} {d.getUTCFullYear()}</span>
-        </time>
+    <article className="card" style={{ gap: 16 }}>
+      <Media tone={event.tone} photo={event.photo} credit className="landscape" sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 400px">
+        <time className="date-chip" dateTime={event.date}><b>{d.day}</b><span>{d.mon}</span></time>
+      </Media>
+      <div className="event-meta">
+        <span className="pill">{event.sport}</span>
+        <span>{event.city} · {event.venue}</span>
       </div>
-      <div className="card-body">
-        <div className="card-meta">
-          <span className="tag">{event.sport}</span>
-          <span>{event.city}</span>
-        </div>
-        <H className="card-title">
-          <Link href={`/events/${event.slug}`}>{event.name}</Link>
-        </H>
-        <p className="muted" style={{ fontSize: "0.9rem" }}>{event.venue}</p>
-        <div style={{ marginTop: 6 }}>
-          <div className="meter" role="img" aria-label={`${fill}% of places taken`}><span style={{ width: `${fill}%` }} /></div>
-          <p className="muted" style={{ fontSize: "0.82rem", marginTop: 6 }}>
-            {spotsLeft.toLocaleString("en-GB")} places left · {fill}% full
-          </p>
-        </div>
-        <div className="card-foot">
-          <span className="price">{formatPrice(event.price)}</span>
-          {rating && <Stars value={rating.average} count={rating.count} size={14} />}
+      <H className="card-title h-card"><Link href={`/events/${event.slug}`}>{event.name}</Link></H>
+      <div className="capacity">
+        <div className="track" role="img" aria-label={`${fill}% of ${event.unit} taken`}><span style={{ width: `${fill}%` }} /></div>
+        <div className="capacity-row">
+          <span>{event.sold.toLocaleString("en-GB")} of {event.capacity.toLocaleString("en-GB")} {event.unit}</span>
+          <b>From {money(event.price)}</b>
         </div>
       </div>
     </article>

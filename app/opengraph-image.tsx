@@ -1,23 +1,24 @@
 import { ImageResponse } from "next/og";
 import { SITE } from "@/lib/catalog";
 
-export const alt = `${SITE.name}: premium sportswear and signature events`;
+export const alt = `${SITE.wordmark}: considered sportswear and curated events`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Social share card in the design's hero palette: cream to umber, white headline.
 export default function OpengraphImage() {
   return new ImageResponse(
     (
       <div
         style={{
-          width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center",
-          padding: 80, color: "#F4EFE6",
-          background: "linear-gradient(160deg, #9FA9A6 0%, #8B8524 55%, #1B1E16 100%)",
+          width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center",
+          padding: 80, color: "#FFFFFF", textAlign: "center",
+          background: "linear-gradient(165deg, #EDDFCC 0%, #D8C5AC 30%, #C8917F 62%, #4F2C22 100%)",
         }}
       >
-        <div style={{ fontSize: 28, letterSpacing: 8, textTransform: "uppercase", color: "#EDDFCC" }}>{SITE.name.toLowerCase()}</div>
-        <div style={{ fontSize: 84, fontWeight: 300, lineHeight: 1.05, marginTop: 24, maxWidth: 900 }}>Performance, refined.</div>
-        <div style={{ fontSize: 32, marginTop: 28, color: "#EDDFCC", maxWidth: 900 }}>Premium sportswear and curated sporting events.</div>
+        <div style={{ fontSize: 120, fontWeight: 300, letterSpacing: -5, lineHeight: 1 }}>Move well. Feel better.</div>
+        <div style={{ fontSize: 34, marginTop: 34, opacity: 0.92 }}>Considered sportswear and curated events.</div>
+        <div style={{ position: "absolute", top: 48, left: 64, fontSize: 40, letterSpacing: -2, color: "#15170F" }}>{SITE.wordmark}</div>
       </div>
     ),
     size,

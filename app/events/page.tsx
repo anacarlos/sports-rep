@@ -1,75 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EventCard } from "@/components/Cards";
-import { EVENT_SPORTS, filterEvents } from "@/lib/catalog";
-import { getRatings, NO_RATING } from "@/lib/ratings";
+import { EventsBrowser } from "@/components/EventsBrowser";
 
 export const metadata: Metadata = {
-  title: "Events Calendar",
-  description: "Signature half marathons, trail classics, tennis pro-ams, open-water swims and more. Reserve your place and read reviews.",
+  title: "Events",
+  description: "Half marathons, trail races, pro-ams, open water, sportives and charity football. Small fields, good food, proper finish lines.",
   alternates: { canonical: "/events" },
 };
 
-type SP = Promise<{ q?: string; sport?: string }>;
+type SP = Promise<{ sport?: string; city?: string }>;
 
 export default async function EventsPage({ searchParams }: { searchParams: SP }) {
-  const { q = "", sport = "" } = await searchParams;
-  const list = filterEvents({ q, sport });
-  const ratings = await getRatings("event");
-  const exportQs = new URLSearchParams(Object.entries({ q, sport }).filter(([, v]) => v)).toString();
-
+  const { sport = "All", city = "All" } = await searchParams;
   return (
-    <>
-      <header className="page-hero">
-        <div className="container">
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <ol><li><Link href="/">Home</Link></li><li aria-current="page">Events</li></ol>
-          </nav>
-          <Link href="/" className="back-link"><span aria-hidden="true">←</span> Back to home</Link>
-          <h1>Events Calendar</h1>
-          <p className="lede">Remarkable places, meticulous organisation and a community that shows up.</p>
-        </div>
-      </header>
-
-      <section className="section-tight" aria-label="Events">
-        <div className="container">
-          <form className="filters filters-3" method="get" role="search" aria-label="Filter events">
-            <div className="field field-wide">
-              <label htmlFor="ef-q">Search</label>
-              <input id="ef-q" name="q" type="search" className="input" defaultValue={q} placeholder="e.g. marathon, Milan, lake" />
-            </div>
-            <div className="field">
-              <label htmlFor="ef-sport">Sport</label>
-              <select id="ef-sport" name="sport" className="select" defaultValue={sport}>
-                <option value="">All sports</option>
-                {EVENT_SPORTS.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
-            </div>
-            <div className="filter-actions">
-              <button type="submit" className="btn btn-primary">Apply</button>
-              {(q || sport) && <Link href="/events" className="btn btn-ghost">Reset</Link>}
-            </div>
-          </form>
-
-          <div className="toolbar">
-            <p role="status">{list.length} {list.length === 1 ? "event" : "events"}{sport ? ` in ${sport}` : ""}{q ? ` matching “${q}”` : ""}</p>
-            <a className="btn btn-ghost btn-sm" href={`/api/export/events${exportQs ? `?${exportQs}` : ""}`} download>
-              Export to CSV
-            </a>
-          </div>
-
-          {list.length ? (
-            <div className="grid grid-events">
-              {list.map((e) => <EventCard key={e.slug} event={e} rating={ratings[e.slug] ?? NO_RATING} headingLevel="h2" />)}
-            </div>
-          ) : (
-            <div className="empty">
-              <h2>No events found</h2>
-              <p className="muted">Try another search or <Link href="/events" className="link-arrow">see the full calendar</Link>.</p>
-            </div>
-          )}
-        </div>
-      </section>
-    </>
+    <section className="wrap page-top">
+      <div className="page-intro" data-reveal="">
+        <Link href="/" className="back" style={{ marginBottom: 24 }}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          Back to home
+        </Link>
+        <p className="eyebrow">Take part</p>
+        <h1 className="display h-page">Events</h1>
+        <p className="lede">Half marathons, trail races, pro-ams, open water, sportives and charity football. Small fields, good food, proper finish lines.</p>
+      </div>
+      <EventsBrowser initial={{ sport, city }} />
+    </section>
   );
 }

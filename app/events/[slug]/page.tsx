@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FeedbackSection } from "@/components/FeedbackSection";
+import { EventEntry } from "@/components/EventEntry";
 import { JsonLd } from "@/components/JsonLd";
-import { Photo } from "@/components/Photo";
-import { Stars } from "@/components/Stars";
-import { events, formatDate, formatPrice, getEvent, SITE } from "@/lib/catalog";
+import { Media } from "@/components/Media";
+import { Reviews } from "@/components/Reviews";
+import { eventDate, events, getEvent, INCLUDED, photoUrl, SCHEDULES, SITE, startTime } from "@/lib/catalog";
 import { getFeedbackFor, summarise } from "@/lib/feedback";
 
 type Params = Promise<{ slug: string }>;
@@ -15,24 +15,22 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const event = getEvent((await params).slug);
-  if (!event) return { title: "Event not found" };
-  const description = `${formatDate(event.date)} in ${event.city}. ${event.description}`;
+  const e = getEvent((await params).slug);
+  if (!e) return { title: "Event not found" };
+  const description = `${eventDate(e).long}, ${e.venue}, ${e.city}. ${e.description}`;
   return {
-    title: `${event.name}, ${event.city}`,
+    title: `${e.name}, ${e.city}`,
     description,
-    alternates: { canonical: `/events/${event.slug}` },
-    openGraph: { type: "website", title: event.name, description, url: `/events/${event.slug}` },
+    alternates: { canonical: `/events/${e.slug}` },
+    openGraph: { title: e.name, description, url: `/events/${e.slug}` },
   };
 }
 
 export default async function EventPage({ params }: { params: Params }) {
-  const event = getEvent((await params).slug);
-  if (!event) notFound();
-
-  const { average, count } = summarise(await getFeedbackFor("event", event.slug));
-  const fill = Math.round((event.registered / event.capacity) * 100);
-  const left = event.capacity - event.registered;
+  const e = getEvent((await params).slug);
+  if (!e) notFound();
+  const d = eventDate(e);
+  const { average, count } = summarise(await getFeedbackFor("event", e.slug));
 
   return (
     <>
@@ -40,70 +38,63 @@ export default async function EventPage({ params }: { params: Params }) {
         data={{
           "@context": "https://schema.org",
           "@type": "SportsEvent",
-          name: event.name,
-          description: event.description,
-          sport: event.sport,
-          startDate: `${event.date}T${event.time}`,
+          name: e.name,
+          description: e.description,
+          sport: e.sport,
+          startDate: `${e.date}T${startTime(e)}:00+00:00`,
           eventStatus: "https://schema.org/EventScheduled",
           eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-          image: `${SITE.url}${event.image}`,
-          location: { "@type": "Place", name: event.venue, address: { "@type": "PostalAddress", addressLocality: event.city } },
+          location: { "@type": "Place", name: e.venue, address: { "@type": "PostalAddress", addressLocality: e.city, addressCountry: "GB" } },
           organizer: { "@type": "Organization", name: SITE.name, url: SITE.url },
-          offers: { "@type": "Offer", price: event.price, priceCurrency: "EUR", availability: left > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut", url: `${SITE.url}/events/${event.slug}` },
-          maximumAttendeeCapacity: event.capacity,
-          remainingAttendeeCapacity: left,
+          offers: { "@type": "Offer", price: e.price, priceCurrency: "GBP", availability: e.sold < e.capacity ? "https://schema.org/PreOrder" : "https://schema.org/SoldOut", url: `${SITE.url}/events/${e.slug}` },
+          ...(e.photo && { image: photoUrl(e.photo, 1200) }),
+          maximumAttendeeCapacity: e.capacity,
+          remainingAttendeeCapacity: e.capacity - e.sold,
           ...(count > 0 && { aggregateRating: { "@type": "AggregateRating", ratingValue: average.toFixed(1), reviewCount: count } }),
         }}
       />
-
-      <section className="section-tight">
-        <div className="container">
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <ol>
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/events">Events</Link></li>
-              <li aria-current="page">{event.name}</li>
-            </ol>
-          </nav>
-
-          <div className="detail-grid">
-            <div className="detail-sticky">
-              <div className="detail-media ratio-wide">
-                <Photo src={event.image} alt={event.imageAlt} sizes="(max-width: 860px) 100vw, 560px" priority />
-              </div>
+      <section className="wrap-wide edge" style={{ paddingTop: 4 }}>
+        <Media tone={e.tone} photo={e.photo} credit className="event-hero" sizes="100vw" priority>
+          <div className="shade" />
+          <div className="copy">
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              <span className="glass-pill">{e.sport}</span>
+              <time className="glass-pill" dateTime={e.date}>{d.long}</time>
             </div>
+            <h1>{e.name}</h1>
+          </div>
+        </Media>
+      </section>
 
-            <div className="detail-info">
-              <div className="card-meta"><span className="tag">{event.sport}</span><span>{event.city}</span></div>
-              <h1>{event.name}</h1>
-              <a href="#feedback"><Stars value={average} count={count} /></a>
-              <p className="lede">{event.description}</p>
-
-              <dl className="facts">
-                <div><dt>Date</dt><dd><time dateTime={`${event.date}T${event.time}`}>{formatDate(event.date)}</time></dd></div>
-                <div><dt>Start</dt><dd>{event.time}</dd></div>
-                <div><dt>Venue</dt><dd>{event.venue}</dd></div>
-                <div><dt>Entry</dt><dd>{formatPrice(event.price)}</dd></div>
-              </dl>
-
-              <div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.9rem", marginBottom: 8 }}>
-                  <span>{event.registered.toLocaleString("en-GB")} registered</span>
-                  <span className="muted">{left.toLocaleString("en-GB")} of {event.capacity.toLocaleString("en-GB")} places left</span>
-                </div>
-                <div className="meter" role="img" aria-label={`${fill}% of places taken`}><span style={{ width: `${fill}%` }} /></div>
-              </div>
-
-              <div className="hero-actions" style={{ marginTop: 4 }}>
-                <a href="#feedback" className="btn btn-primary">Leave feedback</a>
-                <Link href="/events" className="btn btn-ghost">All events</Link>
-              </div>
+      <section className="wrap" style={{ paddingTop: "clamp(40px, 5vw, 72px)" }}>
+        <Link href="/events" className="back">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          All events
+        </Link>
+        <div className="detail" style={{ gap: "clamp(32px, 5vw, 72px)" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 40 }} data-reveal="">
+            <dl className="facts">
+              <div><dt>Where</dt><dd>{e.venue}, {e.city}</dd></div>
+              <div><dt>Format</dt><dd>{e.format}</dd></div>
+              <div><dt>Field</dt><dd>{e.capacity.toLocaleString("en-GB")} {e.unit}</dd></div>
+            </dl>
+            <p className="event-lede">{e.description}</p>
+            <div>
+              <h2 className="h-card" style={{ marginBottom: 12 }}>On the day</h2>
+              <ol className="schedule">
+                {SCHEDULES[e.sport].map(([t, l]) => <li key={t}><time>{t}</time><span>{l}</span></li>)}
+              </ol>
+            </div>
+            <div>
+              <h2 className="h-card" style={{ marginBottom: 16 }}>Included with entry</h2>
+              <ul className="included">{INCLUDED.map((i) => <li key={i}>{i}</li>)}</ul>
             </div>
           </div>
+          <EventEntry slug={e.slug} name={e.name} dateLong={d.long} price={e.price} per={e.per} capacity={e.capacity} sold={e.sold} unit={e.unit} />
         </div>
       </section>
 
-      <FeedbackSection targetType="event" targetSlug={event.slug} targetName={event.name} />
+      <Reviews targetType="event" targetSlug={e.slug} prompt="Been before? Tell others what the day was like." />
     </>
   );
 }

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SITE } from "@/lib/catalog";
+import { useShop } from "./ShopProvider";
 
 const NAV = [
-  { href: "/", label: "Home" },
   { href: "/products", label: "Collection" },
   { href: "/events", label: "Events" },
   { href: "/insights", label: "Insights" },
@@ -13,75 +14,65 @@ const NAV = [
 
 export function SearchIcon({ size = 16 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
       <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
+      <path d="M20 20l-3.5-3.5" />
     </svg>
   );
 }
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const { bagCount, openBag } = useShop();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Close the mobile menu after navigating, and on Escape.
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => setMenuOpen(false), [pathname]);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    if (!menuOpen) return;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [menuOpen]);
 
-  // Show a hairline under the header only once the page has scrolled.
-  const [scrolled, setScrolled] = useState(false);
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const active = (href: string) => pathname.startsWith(href);
 
   return (
-    <header className="site-header" data-scrolled={scrolled}>
-      <div className="container header-inner">
-        <Link href="/" className="brand" aria-label="Podium, home">
-          podium
-        </Link>
-
-        <button
-          type="button"
-          className="menu-toggle"
-          aria-expanded={open}
-          aria-controls="nav-panel"
-          onClick={() => setOpen((o) => !o)}
-        >
-          <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
-        </button>
-
-        <div id="nav-panel" className="nav-panel" data-open={open}>
-          <nav className="main-nav" aria-label="Main">
-            <ul>
-              {NAV.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <form action="/search" method="get" role="search" className="header-search">
-            <label htmlFor="site-search" className="sr-only">Search products and events</label>
-            <SearchIcon />
-            <input id="site-search" name="q" type="search" placeholder="Search products & events" autoComplete="off" />
-          </form>
+    <header className="site-header">
+      <div className="header-inner">
+        <Link href="/" className="wordmark" aria-label={`${SITE.name}, home`}>{SITE.wordmark}</Link>
+        <nav className="main-nav" aria-label="Main">
+          {NAV.map((n) => (
+            <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}>{n.label}</Link>
+          ))}
+        </nav>
+        <div className="header-actions">
+          <Link href="/search" className="icon-circle" aria-label="Search"><SearchIcon /></Link>
+          <button type="button" className="bag-btn" onClick={openBag} aria-label={`Bag, ${bagCount} item${bagCount === 1 ? "" : "s"}`}>
+            Bag<span className="bag-count" aria-hidden="true">{bagCount}</span>
+          </button>
+          <button type="button" className="icon-circle menu-btn" onClick={() => setMenuOpen(true)} aria-label="Open menu" aria-expanded={menuOpen}>
+            <span /><span />
+          </button>
         </div>
       </div>
+
+      {menuOpen && (
+        <div className="menu-sheet" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="menu-sheet-top">
+            <span className="wordmark">{SITE.wordmark}</span>
+            <button ref={closeRef} type="button" className="icon-circle" onClick={() => setMenuOpen(false)} aria-label="Close menu" style={{ fontSize: 22 }}>×</button>
+          </div>
+          <nav aria-label="Menu">
+            {[{ href: "/", label: "Home" }, ...NAV, { href: "/search", label: "Search" }].map((n) => (
+              <Link key={n.href} href={n.href} aria-current={(n.href === "/" ? pathname === "/" : active(n.href)) ? "page" : undefined}>{n.label}</Link>
+            ))}
+          </nav>
+          <p>{SITE.tagline}</p>
+        </div>
+      )}
     </header>
   );
 }

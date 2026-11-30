@@ -1,237 +1,224 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EventCard, ProductCard } from "@/components/Cards";
-import { CommentItem } from "@/components/FeedbackSection";
-import { AreaSpark, Donut, MiniBars } from "@/components/MiniCharts";
-import { Photo } from "@/components/Photo";
-import { ScrollReveal } from "@/components/ScrollReveal";
-import { events, filterEvents, getEvent, getProduct, MONTHS, products } from "@/lib/catalog";
-import { getAllFeedback, summarise } from "@/lib/feedback";
-import { NO_RATING, ratingsFrom } from "@/lib/ratings";
+import { Media } from "@/components/Media";
+import { initials, reviewDate } from "@/components/Reviews";
+import { Stars } from "@/components/Stars";
+import { compact, eventDate, filterEvents, getEvent, getProduct, money } from "@/lib/catalog";
+import { ratingsFrom } from "@/lib/ratings";
 import { reveal } from "@/lib/reveal";
+import { getSiteStats } from "@/lib/stats";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-function ArrowIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  );
-}
-
-const icon = (d: string) => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={d} />
-  </svg>
+const Arrow = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+const icon = (children: React.ReactNode) => (
+  <span className="trust-icon" aria-hidden="true">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15170F" strokeWidth="1.4" strokeLinejoin="round">{children}</svg>
+  </span>
 );
 
-export default async function Home() {
-  const feedback = await getAllFeedback();
-  const overall = summarise(feedback);
-  const productRatings = ratingsFrom(feedback, "product");
-  const eventRatings = ratingsFrom(feedback, "event");
-  const featured = ["aurelia-runner", "regalia-track-jacket", "monarch-duffel", "chrono-sport-watch"].map((s) => getProduct(s)!);
-  const upcoming = filterEvents({}).slice(0, 3);
-  const cities = new Set(events.map((e) => e.city)).size;
+/* Smooth path through points (Catmull-Rom → Bézier), as in the design. */
+function smoothPath(values: number[], w: number, h: number, padT: number, padB: number, min = Math.min(...values), max = Math.max(...values)) {
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * w, padT + (1 - (v - min) / (max - min || 1)) * (h - padT - padB)]);
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1.map((n) => n.toFixed(1))} ${c2.map((n) => n.toFixed(1))} ${p2.map((n) => n.toFixed(1))}`;
+  }
+  return d;
+}
 
-  // Outcomes section figures, all derived from the catalogue and live feedback.
-  const monthly = MONTHS.map((_, i) => products.reduce((sum, p) => sum + p.monthlyUnits[i], 0));
-  const totalUnits = monthly.reduce((a, b) => a + b, 0);
-  const growth = Math.round(((monthly[monthly.length - 1] - monthly[0]) / monthly[0]) * 100);
-  const fiveStarShare = feedback.length ? feedback.filter((f) => f.rating === 5).length / feedback.length : 0;
-  const fills = filterEvents({}).map((e) => Math.round((e.registered / e.capacity) * 100));
-  const avgFill = Math.round(fills.reduce((a, b) => a + b, 0) / fills.length);
+export default async function Home() {
+  const s = await getSiteStats();
+  const productRatings = ratingsFrom(s.feedback, "product");
+  const featured = ["ridge-trail-shell", "stride-long-sleeve", "contour-tight", "baseline-court-polo"].map((slug) => getProduct(slug)!);
+  const upcoming = filterEvents({}).slice(0, 3);
+  const shell = featured[0];
+  const next = upcoming[0];
+  const nextDate = eventDate(next);
+  const line = smoothPath(s.pieces, 300, 110, 10, 4, 0);
+  const C46 = 2 * Math.PI * 46;
+  const distMax = Math.max(1, ...s.dist.map((d) => d.count));
 
   return (
     <>
-      <ScrollReveal />
-
-      {/* Hero ---------------------------------------------------------------- */}
-      <section className="home-hero" aria-labelledby="hero-title">
-        <div className="hero-card">
-          <div>
-            <h1 id="hero-title" {...reveal(0)}>Move well.<br /> Feel better.</h1>
-            <p {...reveal(1)}>Considered sportswear and calm, well-run events, so whatever moving looks like for you, it feels good.</p>
+      {/* Hero */}
+      <section className="edge" style={{ paddingTop: 4 }} aria-labelledby="hero-title">
+        <div className="hero">
+          <div className="hero-shade" />
+          <div className="hero-copy">
+            <h1 id="hero-title" {...reveal(0)}>Move well. Feel better.</h1>
+            <p {...reveal(1)}>Considered sportswear and curated events, made for the way you actually move.</p>
             <div className="hero-actions" {...reveal(2)}>
               <Link href="/products" className="btn btn-glass">Shop the collection</Link>
-              <Link href="/events" className="btn btn-glass">Find an event</Link>
+              <Link href="/events" className="btn btn-glass-dark">Find an event</Link>
             </div>
           </div>
         </div>
       </section>
 
-      <div className="trust-bar">
-        <div className="container">
-          <ul aria-label="At a glance">
-            <li>
-              {icon("M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z")}
-              <span>Rated <strong>{overall.average.toFixed(1)}</strong> by our community</span>
-            </li>
-            <li>{icon("M4 5h16v11H8l-4 4z")}<span><strong>{overall.count}</strong> honest reviews</span></li>
-            <li>{icon("M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-1 1.5-2.5 2-4 2s-3-.5-4-2z")}<span><strong>{products.length}</strong> considered pieces</span></li>
-            <li>{icon("M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z")}<span><strong>{events.length}</strong> events in {cities} cities</span></li>
-          </ul>
-        </div>
-      </div>
+      {/* Trust bar */}
+      <section className="wrap" aria-label="At a glance" {...reveal()}>
+        <ul className="trust">
+          <li>{icon(<polygon points="12,3 14.6,9 21,9.3 16,13.5 17.7,20 12,16.4 6.3,20 8,13.5 3,9.3 9.4,9" />)}<div><div className="trust-value">{s.rating.toFixed(1)} / 5</div><div className="trust-label">Community rating</div></div></li>
+          <li>{icon(<path d="M4 5h16v11H9l-5 4z" />)}<div><div className="trust-value">{s.reviews.toLocaleString("en-GB")}</div><div className="trust-label">Community reviews</div></div></li>
+          <li>{icon(<path d="M8 4L3 8l3 3 2-1v10h8V10l2 1 3-3-5-4c-1 1.4-2.3 2-4 2s-3-.6-4-2z" />)}<div><div className="trust-value">{s.productCount} pieces</div><div className="trust-label">In the collection</div></div></li>
+          <li>{icon(<><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></>)}<div><div className="trust-value">{s.eventCount} events</div><div className="trust-label">Across {s.cityCount} cities</div></div></li>
+        </ul>
+      </section>
 
-      {/* Showcase -------------------------------------------------------------- */}
-      <section className="section" aria-labelledby="showcase-title">
-        <div className="container">
-          <div className="section-head centered" {...reveal()}>
-            <span className="eyebrow">Podium</span>
-            <h2 id="showcase-title">Gear and events, together</h2>
+      {/* Two ways in */}
+      <section className="wrap-wide edge" style={{ paddingTop: "clamp(64px, 8vw, 112px)" }} aria-labelledby="ways-title">
+        <div className="ways-head" {...reveal()}>
+          <p className="eyebrow">Two ways in</p>
+          <h2 id="ways-title" className="display h-lead">Clothes for the work. Days worth training for.</h2>
+        </div>
+        <div className="panel" {...reveal()}>
+          <div className="panel-cards">
+            <div className="glass">
+              <div className="glass-top">
+                <div><p>Shop</p><h3>The Collection</h3></div>
+                <Link href="/products" className="round-arrow" aria-label="Shop the collection"><Arrow /></Link>
+              </div>
+              <Link href={`/products/${shell.slug}`} className="glass-item">
+                <Media tone={shell.tone} photo={shell.photo} decorative sizes="76px" />
+                <div><b>{shell.name}</b><span>{shell.category} · {money(shell.price)} · {shell.features[0].split(",")[0]}</span></div>
+              </Link>
+            </div>
+            <div className="glass">
+              <div className="glass-top">
+                <div><p>Take part</p><h3>Events</h3></div>
+                <Link href="/events" className="round-arrow" aria-label="Find an event"><Arrow /></Link>
+              </div>
+              <Link href={`/events/${next.slug}`} className="glass-item">
+                <Media tone={1} photo={next.photo} decorative sizes="76px" />
+                <div><b>{next.name}</b><span>{nextDate.short} · {next.city} · {(next.capacity - next.sold).toLocaleString("en-GB")} {next.unit} left</span></div>
+              </Link>
+            </div>
           </div>
         </div>
-        <div style={{ paddingInline: "clamp(10px, 1.6vw, 20px)" }}>
-          <div className="showcase">
-            <div className="showcase-grid">
-              <article className="glass-card" {...reveal(0)}>
-                <header>
-                  <div>
-                    <h3><Link href="/products">The Collection</Link></h3>
-                    <p>Technical pieces that feel as good as they look</p>
+      </section>
+
+      {/* Featured */}
+      <section className="wrap section" aria-labelledby="featured-title">
+        <div className="head-row" {...reveal()}>
+          <div><p className="eyebrow">Featured</p><h2 id="featured-title" className="display h-section">Pieces we reach for</h2></div>
+          <Link href="/products" className="btn btn-ghost">View all pieces</Link>
+        </div>
+        <div className="grid-products" {...reveal()}>
+          {featured.map((p) => <ProductCard key={p.slug} product={p} rating={productRatings[p.slug]} />)}
+        </div>
+      </section>
+
+      {/* Upcoming */}
+      <section className="band section" aria-labelledby="upcoming-title">
+        <div className="wrap">
+          <div className="head-row" {...reveal()}>
+            <div><p className="eyebrow">Upcoming</p><h2 id="upcoming-title" className="display h-section">Days worth training for</h2></div>
+            <Link href="/events" className="btn btn-ghost">All events</Link>
+          </div>
+          <div className="grid-events" {...reveal()}>
+            {upcoming.map((e) => <EventCard key={e.slug} event={e} />)}
+          </div>
+        </div>
+      </section>
+
+      {/* What keeps us moving */}
+      <section className="edge" style={{ paddingTop: "var(--edge)" }} aria-labelledby="stats-title">
+        <div className="wrap-wide dark-band">
+          <div className="head-row" {...reveal()}>
+            <h2 id="stats-title" className="display h-lead">What keeps us moving</h2>
+            <p>A year of pieces worn, races run and notes from the people who did both.</p>
+          </div>
+          <div className="stat-grid" {...reveal()}>
+            <div className="stat">
+              <span className="stat-label">Pieces sold, last 12 months</span>
+              <span className="stat-value">{compact(s.piecesTotal)}</span>
+              <svg className="stat-foot" viewBox="0 0 300 110" preserveAspectRatio="none" style={{ width: "100%", height: 120, display: "block" }} role="img"
+                aria-label={`Monthly pieces sold, rising from ${s.pieces[0].toLocaleString("en-GB")} in December 2025 to ${s.pieces[11].toLocaleString("en-GB")} in November 2026.`}>
+                <defs>
+                  <linearGradient id="hsA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#E8B6A2" /><stop offset="1" stopColor="#989752" /></linearGradient>
+                  <linearGradient id="hsF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#E8B6A2" stopOpacity=".38" /><stop offset="1" stopColor="#989752" stopOpacity="0" /></linearGradient>
+                </defs>
+                <path d={`${line} L300,110 L0,110 Z`} fill="url(#hsF)" />
+                <path d={line} fill="none" stroke="url(#hsA)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              </svg>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Reviews rated five stars</span>
+              <div className="stat-foot" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+                <span className="stat-value">{Math.round(s.fiveStarShare * 100)}%</span>
+                <svg width="124" height="124" viewBox="0 0 124 124" style={{ flex: "none" }} aria-hidden="true">
+                  <defs><linearGradient id="hsD" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E8B6A2" /><stop offset="1" stopColor="#989752" /></linearGradient></defs>
+                  <circle cx="62" cy="62" r="46" fill="none" stroke="rgba(239,240,242,.1)" strokeWidth="12" />
+                  <circle cx="62" cy="62" r="46" fill="none" stroke="url(#hsD)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(C46 * s.fiveStarShare).toFixed(1)} ${C46.toFixed(1)}`} transform="rotate(-90 62 62)" />
+                </svg>
+              </div>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Average event fill</span>
+              <span className="stat-value">{s.avgFill}%</span>
+              <div className="stat-foot mini-bars" role="img" aria-label={`Places taken per event: ${s.fills.join("%, ")}%.`}>
+                {s.fills.map((f, i) => <div key={i} style={{ height: `${f}%` }} />)}
+              </div>
+            </div>
+            <div className="stat">
+              <span className="stat-label">Average rating</span>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 12 }}>
+                <span className="stat-value">{s.rating.toFixed(1)}</span>
+                <span aria-hidden="true" style={{ fontSize: 18, letterSpacing: 2, color: "var(--sage)" }}>★★★★★</span>
+              </div>
+              <ul className="stat-foot dist" style={{ listStyle: "none", margin: "auto 0 0", padding: 0 }} aria-label="Rating breakdown">
+                {s.dist.map((d) => (
+                  <li key={d.stars} className="dist-row" aria-label={`${d.stars} stars: ${d.count} reviews`}>
+                    <span aria-hidden="true">{d.stars}</span>
+                    <div className="dist-track" aria-hidden="true"><div className="dist-fill" style={{ width: `${Math.round((d.count / distMax) * 100)}%` }} /></div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Recent reviews */}
+      <section className="wrap section" aria-labelledby="words-title">
+        <div className="head-row" {...reveal()}>
+          <div><p className="eyebrow">Recent reviews</p><h2 id="words-title" className="display h-section">In their words</h2></div>
+          <p className="muted" style={{ fontSize: 14 }}><Stars value={s.rating} /> {s.rating.toFixed(1)} from {s.reviews} reviews</p>
+        </div>
+        <ul className="grid-reviews" {...reveal()}>
+          {s.feedback.slice(0, 3).map((r) => {
+            const target = r.targetType === "product" ? getProduct(r.targetSlug) : getEvent(r.targetSlug);
+            return (
+              <li key={r.id}>
+                <article className="review-card">
+                  <div className="meta"><span style={{ fontSize: 15 }}><Stars value={r.rating} /></span><time dateTime={r.createdAt}>{reviewDate(r.createdAt)}</time></div>
+                  <blockquote>{r.body}</blockquote>
+                  <div className="who">
+                    <span className="avatar" aria-hidden="true">{initials(r.name)}</span>
+                    <div><b>{r.name}</b>{target && <Link href={`/${r.targetType}s/${r.targetSlug}`}>{target.name}</Link>}</div>
                   </div>
-                  <span className="icon-btn"><ArrowIcon /></span>
-                </header>
-                <div className="glass-preview" aria-hidden="true">
-                  {["aurelia-runner", "silk-touch-training-tee"].map((s) => {
-                    const p = getProduct(s)!;
-                    return <div key={s} className="thumb"><Photo src={p.image} alt="" sizes="170px" /></div>;
-                  })}
-                </div>
-              </article>
-              <article className="glass-card" {...reveal(1)}>
-                <header>
-                  <div>
-                    <h3><Link href="/events">Events</Link></h3>
-                    <p>Races and tournaments in beautiful places</p>
-                  </div>
-                  <span className="icon-btn"><ArrowIcon /></span>
-                </header>
-                <div className="glass-preview" aria-hidden="true">
-                  <div className="thumb wide"><Photo src={upcoming[0].image} alt="" sizes="320px" /></div>
-                </div>
-              </article>
-            </div>
-          </div>
-        </div>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      {/* Featured pieces -------------------------------------------------------- */}
-      <section className="section" style={{ paddingTop: 0 }} aria-labelledby="featured-title">
-        <div className="container">
-          <div className="section-head" {...reveal()}>
-            <div>
-              <span className="eyebrow">The collection</span>
-              <h2 id="featured-title">Featured pieces</h2>
-            </div>
-            <Link href="/products" className="link-arrow">Shop all <span aria-hidden="true">→</span></Link>
-          </div>
-          <div className="grid grid-products">
-            {featured.map((p, i) => (
-              <div key={p.slug} {...reveal(i)}>
-                <ProductCard product={p} rating={productRatings[p.slug] ?? NO_RATING} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Upcoming events ------------------------------------------------------- */}
-      <section className="section" style={{ paddingTop: 0 }} aria-labelledby="events-title">
-        <div className="container">
-          <div className="section-head" {...reveal()}>
-            <div>
-              <span className="eyebrow">Calendar</span>
-              <h2 id="events-title">Upcoming events</h2>
-            </div>
-            <Link href="/events" className="link-arrow">All events <span aria-hidden="true">→</span></Link>
-          </div>
-          <div className="grid grid-events">
-            {upcoming.map((e, i) => (
-              <div key={e.slug} {...reveal(i)}>
-                <EventCard event={e} rating={eventRatings[e.slug] ?? NO_RATING} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Outcomes (dark) ------------------------------------------------------- */}
-      <section className="section stats-dark" aria-labelledby="stats-title">
-        <div className="container">
-          <div className="section-head centered" {...reveal()}>
-            <span className="eyebrow">By the numbers</span>
-            <h2 id="stats-title">What keeps us moving</h2>
-          </div>
-          <div className="stats-grid">
-            <article className="stat-card wide" {...reveal(0)}>
-              <span className="label">Pieces sold</span>
-              <span className="value">{totalUnits.toLocaleString("en-GB")}</span>
-              <p>Across the last twelve months, with November up {growth}% on last December.</p>
-              <AreaSpark values={monthly} label={`Monthly units sold, from ${monthly[0]} to ${monthly[monthly.length - 1]}.`} />
-            </article>
-            <article className="stat-card" {...reveal(1)}>
-              <span className="label">Community</span>
-              <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-                <Donut share={fiveStarShare} size={96} label={`${Math.round(fiveStarShare * 100)}% of reviews are five stars.`} />
-                <span className="value">{Math.round(fiveStarShare * 100)}%</span>
-              </div>
-              <p>of reviews give a full five stars.</p>
-            </article>
-            <article className="stat-card" {...reveal(0)}>
-              <span className="label">Events</span>
-              <span className="value">{avgFill}%</span>
-              <p>average share of places already taken.</p>
-              <MiniBars values={fills} label={`Places taken per event: ${fills.join("%, ")}%.`} />
-            </article>
-            <article className="stat-card wide" {...reveal(1)}>
-              <span className="label">Average rating</span>
-              <span className="value">{overall.average.toFixed(1)}<span style={{ fontSize: "0.4em", color: "var(--on-dark-muted)" }}> / 5</span></span>
-              <p>From {overall.count} reviews of our pieces and events. Every review is published.</p>
-            </article>
-          </div>
-          <div className="stats-foot" {...reveal()}>
-            <Link href="/insights" className="link-arrow">See all insights <span aria-hidden="true">→</span></Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Latest feedback ------------------------------------------------------- */}
-      <section className="section" aria-labelledby="voices-title">
-        <div className="container">
-          <div className="section-head" {...reveal()}>
-            <div>
-              <span className="eyebrow">In their words</span>
-              <h2 id="voices-title">Latest feedback</h2>
-            </div>
-          </div>
-          <ul className="grid grid-3" style={{ listStyle: "none", padding: 0, margin: 0 }}>
-            {feedback.slice(0, 3).map((f, i) => {
-              const target = f.targetType === "product" ? getProduct(f.targetSlug) : getEvent(f.targetSlug);
-              return (
-                <CommentItem key={f.id} name={f.name} rating={f.rating} body={f.body} createdAt={f.createdAt} liProps={reveal(i)}>
-                  {target && (
-                    <Link className="ref link-arrow" href={`/${f.targetType}s/${f.targetSlug}`}>
-                      On {target.name} <span aria-hidden="true">→</span>
-                    </Link>
-                  )}
-                </CommentItem>
-              );
-            })}
-          </ul>
-        </div>
-      </section>
-
-      {/* Closing call to action ----------------------------------------------- */}
-      <section style={{ paddingInline: "clamp(10px, 1.6vw, 20px)" }} aria-labelledby="cta-title">
-        <div className="cta-soft" {...reveal()}>
+      {/* Closing */}
+      <section className="edge" aria-labelledby="cta-title">
+        <div className="wrap-wide cta" {...reveal()}>
           <h2 id="cta-title">Make today count</h2>
-          <p>Find a piece you&apos;ll reach for every day, or an event worth training for.</p>
+          <p>Find a piece that earns its place, or a start line worth getting up early for.</p>
           <div className="hero-actions">
-            <Link href="/products" className="btn btn-primary">Explore the collection</Link>
-            <Link href="/events" className="btn btn-ghost">Browse events</Link>
+            <Link href="/products" className="btn btn-ink">Shop the collection</Link>
+            <Link href="/events" className="btn btn-line">Browse events</Link>
           </div>
         </div>
       </section>

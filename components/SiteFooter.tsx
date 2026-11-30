@@ -1,42 +1,56 @@
 import Link from "next/link";
 import { CATEGORIES, SITE } from "@/lib/catalog";
+import { Newsletter } from "./Newsletter";
+
+const COLUMNS: { title: string; links: { label: string; href: string; download?: boolean }[] }[] = [
+  { title: "Shop", links: CATEGORIES.map((c) => ({ label: c, href: `/products?category=${c}` })) },
+  {
+    title: "Events",
+    links: [
+      { label: "Calendar", href: "/events" },
+      { label: "Running", href: "/events?sport=Running" },
+      { label: "Charity football", href: "/events?sport=Football" },
+    ],
+  },
+  {
+    title: "Data",
+    links: [
+      { label: "Insights", href: "/insights" },
+      { label: "Collection CSV", href: "/api/export/products", download: true },
+      { label: "Events CSV", href: "/api/export/events", download: true },
+      { label: "Reviews CSV", href: "/api/export/feedback", download: true },
+    ],
+  },
+  { title: "Explore", links: [{ label: "Search", href: "/search" }, { label: "Home", href: "/" }] },
+];
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
-      <div className="container footer-grid">
-        <div>
-          <Link href="/" className="brand" aria-label="Podium, home">podium</Link>
-          <p>{SITE.tagline} Crafted performance wear and signature sporting events, reviewed by our community.</p>
+      <div className="footer-grid">
+        <div className="footer-top">
+          <div>
+            <div className="footer-word">{SITE.wordmark}</div>
+            <p>{SITE.tagline}</p>
+          </div>
+          <Newsletter />
         </div>
-        <nav aria-labelledby="footer-shop">
-          <h2 id="footer-shop">Collection</h2>
-          <ul>
-            {CATEGORIES.map((c) => (
-              <li key={c}><Link href={`/products?category=${encodeURIComponent(c)}`}>{c}</Link></li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-labelledby="footer-events">
-          <h2 id="footer-events">Events</h2>
-          <ul>
-            <li><Link href="/events">Calendar</Link></li>
-            <li><Link href="/events?sport=Running">Running</Link></li>
-            <li><Link href="/events?sport=Tennis">Tennis</Link></li>
-          </ul>
-        </nav>
-        <nav aria-labelledby="footer-data">
-          <h2 id="footer-data">Data</h2>
-          <ul>
-            <li><Link href="/insights">Insights</Link></li>
-            <li><a href="/api/export/products" download>Products CSV</a></li>
-            <li><a href="/api/export/events" download>Events CSV</a></li>
-            <li><a href="/api/export/feedback" download>Feedback CSV</a></li>
-          </ul>
-        </nav>
+        {COLUMNS.map((col) => (
+          <nav key={col.title} className="footer-col" aria-labelledby={`footer-${col.title}`}>
+            <h2 id={`footer-${col.title}`}>{col.title}</h2>
+            <ul>
+              {col.links.map((l) => (
+                <li key={l.label}>
+                  {l.download ? <a href={l.href} download>{l.label}</a> : <Link href={l.href}>{l.label}</Link>}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
       </div>
       <div className="footer-bottom">
-        <div className="container">© 2026 {SITE.name}. Demo content: products, events and sales figures are illustrative.</div>
+        <span>© 2026 {SITE.wordmark}</span>
+        <span>Demo content: products, events and sales figures are illustrative.</span>
       </div>
     </footer>
   );
