@@ -27,6 +27,16 @@ const GUIDES = [
   },
 ];
 
+/** Extra links shown under the Guides columns. */
+const MORE = [
+  { href: "/locations", label: "Locations", note: "Where events happen" },
+  { href: "/help", label: "Help centre", note: "Answers about every part of Podium" },
+];
+
+const UserIcon = () => (
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
+);
+
 export function SearchIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -80,6 +90,7 @@ export function SiteHeader() {
         </nav>
         <div className="header-actions">
           <Link href="/search" className="icon-circle" aria-label="Search"><SearchIcon /></Link>
+          <Link href="/login" className="icon-circle account-btn" aria-label="Sign in or create an account" aria-current={active("/login") ? "page" : undefined}><UserIcon /></Link>
           <button type="button" className="bag-btn" onClick={openBag} aria-label={`Bag, ${bagCount} item${bagCount === 1 ? "" : "s"}`}>
             Bag<span className="bag-count" aria-hidden="true">{bagCount}</span>
           </button>
@@ -100,7 +111,7 @@ export function SiteHeader() {
               <Link key={n.href} href={n.href} aria-current={(n.href === "/" ? pathname === "/" : active(n.href)) ? "page" : undefined}>{n.label}</Link>
             ))}
             <MobileGuides pathname={pathname} onNavigate={() => setMenuOpen(false)} />
-            {[...NAV_AFTER, { href: "/search", label: "Search" }].map(navLink)}
+            {[...NAV_AFTER, { href: "/locations", label: "Locations" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }, { href: "/login", label: "Sign in" }].map(navLink)}
           </nav>
           <p>{SITE.tagline}</p>
         </div>
@@ -142,7 +153,7 @@ function GuidesMenu({ pathname }: { pathname: string }) {
     >
       <button
         ref={btnRef} type="button" className="nav-drop-btn" aria-expanded={open} aria-controls={panelId}
-        data-current={pathname.startsWith("/training") || undefined} onClick={() => setOpen((o) => !o)}
+        data-current={["/training", "/locations", "/help"].some((p) => pathname.startsWith(p)) || undefined} onClick={() => setOpen((o) => !o)}
       >
         Guides <Chevron />
       </button>
@@ -161,6 +172,11 @@ function GuidesMenu({ pathname }: { pathname: string }) {
             </div>
           ))}
         </div>
+        <ul className="nav-panel-more">
+          {MORE.map((l) => (
+            <li key={l.href}><Link href={l.href} onClick={() => setOpen(false)}><b>{l.label}</b><span>{l.note}</span></Link></li>
+          ))}
+        </ul>
       </div>
     </div>
   );

@@ -1,0 +1,111 @@
+// Help centre content: one topic for every part of the site.
+// Keep answers honest about what's live (no checkout, bookings or accounts yet).
+
+export type HelpItem = { q: string; a: string; links?: [string, string][] };
+export type HelpTopic = { id: string; title: string; intro: string; items: HelpItem[] };
+
+export const HELP: HelpTopic[] = [
+  {
+    id: "start", title: "Getting started", intro: "What Podium is and how to find your way around.",
+    items: [
+      { q: "What is Podium?", a: "Podium makes considered sportswear and runs small-field sports events: races, swims, rides, tennis and charity football. The site lets you browse the collection, find events, follow free workout plans and read honest reviews." },
+      { q: "How do I find my way around?", a: "The header has links to the Collection, Events and Insights. The Guides menu holds the workout plans and a guide for every event. On a phone, the same links are in the menu button at the top right. The header stays at the top as you scroll.", links: [["Home", "/"]] },
+      { q: "What works today, and what's coming?", a: "You can browse, search, read and post reviews, download data, and follow the plans. Checkout, event booking, accounts and the newsletter aren't open yet. Where you can try them, the site says clearly that nothing has been bought, booked or stored." },
+      { q: "How do I contact Podium?", a: "There's no support inbox yet, because orders and bookings aren't open. Contact details will appear here when they are." },
+    ],
+  },
+  {
+    id: "shop", title: "Shopping the collection", intro: "Browsing, sizes, the bag and delivery.",
+    items: [
+      { q: "How do I find the right piece?", a: "On the Collection page, filter by sport (Run, Train, Court, Swim, Cycle, Layers), search by name or colour, and sort by price or rating. Your choices are kept in the address, so you can share a filtered view.", links: [["Browse the collection", "/products"]] },
+      { q: "How do I choose a size?", a: "Every piece has a Size guide on its page, with measurements in centimetres and a note on how it fits. Reviews also show whether people found it small, true to size or large." },
+      { q: "What is it made of, and how do I wash it?", a: "Open Materials and care on the piece's page for the fabric and washing instructions." },
+      { q: "What happens when I add something to my bag?", a: "It's saved in your browser on this device, so it's still there when you come back. Open the bag from the header to see the total or remove items." },
+      { q: "Can I check out?", a: "Not yet. Checkout isn't open, so nothing is charged and no order is placed. Your bag is a preview." },
+      { q: "What about delivery and returns?", a: "Delivery options and returns will be confirmed at checkout when it opens." },
+    ],
+  },
+  {
+    id: "events", title: "Events", intro: "Finding an event, entering and getting ready for the day.",
+    items: [
+      { q: "How do I find an event?", a: "The Events page lists everything coming up, soonest first. Filter by sport or city, or download the list as a spreadsheet.", links: [["See all events", "/events"]] },
+      { q: "How do I enter?", a: "Choose how many places you'd like on the event's page and press Enter. Booking isn't open yet, so this notes your interest on this device only. No place is reserved and nothing is charged." },
+      { q: "Can I add an event to my calendar?", a: "Yes. Press Add to calendar on any event page to download a calendar file with the right UK times and a reminder the day before. It works with Apple, Google and Outlook calendars." },
+      { q: "How do I get ready for the day?", a: "Each event page has a Plan your day section with how to get there, a training outline with a countdown, and answers to common questions. You can also jump to it from the Guides menu." },
+      { q: "What should I wear?", a: "Every event page suggests a few pieces under What we'd wear, chosen for that sport and the conditions." },
+      { q: "Can I transfer my place, or get a refund?", a: "Places can be transferred to someone else up to 14 days before, at no cost. If we cancel an event, you get a full refund." },
+    ],
+  },
+  {
+    id: "training", title: "Workout plans", intro: "Free plans for running, swimming and hiking.",
+    items: [
+      { q: "Which plan should I pick?", a: "Choose your sport, then your level. Beginner plans assume little or no experience, intermediate plans build on regular training, and advanced plans are for longer goals like a 30 km trail race or a multi-day trek.", links: [["Workout plans", "/training"]] },
+      { q: "What does each plan include?", a: "Its goal, length, sessions and time per week, how it builds phase by phase, and a typical week from Monday to Sunday. Some plans link to an event they prepare you for, and to kit that suits them." },
+      { q: "Can I change the plan?", a: "Yes. Move sessions to fit your week and take an extra rest day whenever you need one. Consistency matters more than any single session." },
+      { q: "Is this medical advice?", a: "No. The plans are general guidance. If you're new to exercise, coming back from injury or have a health condition, check with a doctor first." },
+    ],
+  },
+  {
+    id: "locations", title: "Locations", intro: "Where events take place.",
+    items: [
+      { q: "Where do Podium events happen?", a: "In Brighton, Keswick, London, Bristol, Bath and Manchester. The Locations page has a map, the events in each place and how to get there.", links: [["See locations", "/locations"]] },
+      { q: "Is there a Podium shop I can visit?", a: "Not yet. Podium is online only for now." },
+    ],
+  },
+  {
+    id: "reviews", title: "Reviews", intro: "Reading and writing reviews.",
+    items: [
+      { q: "How do I write a review?", a: "Scroll to Reviews on any product or event page. Pick a star rating, add your name and a few lines, and press Post review. Your review appears straight away." },
+      { q: "What is the fit question?", a: "On product reviews you can say whether a piece runs small, true to size or large. It's optional, and the answers are summed up above the reviews to help others choose a size." },
+      { q: "What makes a helpful review?", a: "Say how you used it and for how long. For clothing, mention fit and how it washed. For events, mention the course, the organisation and the finish." },
+      { q: "Can I edit or delete my review?", a: "Not yet, because there are no accounts to tie reviews to. This will come with accounts." },
+      { q: "Why couldn't I post my review?", a: "Check the highlighted fields: you need a rating, your name and at least 12 characters of text. If the site shows an error after that, try again later." },
+    ],
+  },
+  {
+    id: "insights", title: "Insights and downloads", intro: "The numbers behind the collection and events.",
+    items: [
+      { q: "What's on the Insights page?", a: "Revenue and pieces sold by month, pieces sold by category, how full each event is, and ratings. Every figure is worked out from the same catalogue and reviews you see on the site.", links: [["Open Insights", "/insights"]] },
+      { q: "Can I download the data?", a: "Yes. Use Export to CSV on the Collection, Events and Insights pages, or the links in the footer. The files open in Excel, Numbers or Google Sheets." },
+      { q: "Are the sales figures real?", a: "No. The sales figures are sample data used to show how the dashboard works. Ratings and reviews come from the reviews on the site." },
+    ],
+  },
+  {
+    id: "search", title: "Search", intro: "Finding anything on the site.",
+    items: [
+      { q: "How does search work?", a: "Use the magnifying glass in the header. Search looks through pieces and events by name, sport, colour, city and description. Try words like trail, swim or Bath.", links: [["Search", "/search"]] },
+    ],
+  },
+  {
+    id: "account", title: "Your account", intro: "Signing in and what's saved on your device.",
+    items: [
+      { q: "Can I create an account?", a: "The sign-in and create-account page is ready, but accounts aren't open yet. When you submit the form, nothing is sent or saved.", links: [["Sign in or create an account", "/login"]] },
+      { q: "I forgot my password.", a: "Accounts aren't open yet, so there's no password to reset. When accounts open, you'll be able to reset it from the sign-in page." },
+      { q: "What's saved on this device?", a: "Your bag and the event entries you've noted are kept in your browser's local storage, only on this device. Nothing about them is sent to us." },
+      { q: "How do I clear what's saved?", a: "Remove items from your bag, or clear this site's data in your browser settings. That removes both your bag and your noted entries." },
+    ],
+  },
+  {
+    id: "newsletter", title: "Newsletter", intro: "Race-day notes by email.",
+    items: [
+      { q: "How do I sign up?", a: "Use the email box in the footer. Sign-up isn't live yet, so for now your email isn't stored." },
+    ],
+  },
+  {
+    id: "accessibility", title: "Accessibility", intro: "Using Podium with a keyboard, screen reader or other tools.",
+    items: [
+      { q: "Can I use the site with a keyboard?", a: "Yes. Press Tab to move between links and controls, and Enter or Space to use them. Skip to content appears on the first Tab. Menus, the bag and the Guides drop-down close with Escape." },
+      { q: "Does it work with screen readers?", a: "Pages use headings, labels and landmarks, images have descriptions, and updates such as adding to your bag are announced." },
+      { q: "Can I turn off the animations?", a: "Yes. If your device is set to reduce motion, the fade-in effects and transitions are switched off." },
+      { q: "I found a problem.", a: "We'd like to fix it. Until a support inbox opens, please note the page and what happened so it can be reported then." },
+    ],
+  },
+  {
+    id: "privacy", title: "Privacy and data", intro: "What we keep, and where.",
+    items: [
+      { q: "What do you store about me?", a: "Only what you post in a review: your name, rating, text and fit answer. Reviews are public. Your bag and noted entries stay in your own browser." },
+      { q: "Do you use tracking cookies?", a: "No. The site doesn't use advertising or analytics cookies." },
+      { q: "Where do the photos come from?", a: "Product and event photos are free photos from Unsplash, loaded from Unsplash and credited to each photographer." },
+    ],
+  },
+];

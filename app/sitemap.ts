@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/products`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE.url}/events`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: `${SITE.url}/training`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE.url}/locations`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${SITE.url}/help`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE.url}/insights`, lastModified: now, changeFrequency: "daily", priority: 0.5 },
     ...products.map((p) => ({ url: `${SITE.url}/products/${p.slug}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 })),
     ...events.map((e) => ({ url: `${SITE.url}/events/${e.slug}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 })),
