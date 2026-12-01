@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { ReadUrl } from "./UrlState";
 
 type Option = { value: string; label: string };
 type Errors = Partial<Record<"name" | "email" | "event" | "role", string>>;
@@ -11,7 +12,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Volunteer sign-up. Sign-up isn't open yet, so after the checks pass nothing is sent
  * or stored, and the message says so.
  */
-export function VolunteerForm({ events, roles, initialEvent }: { events: Option[]; roles: Option[]; initialEvent?: string }) {
+export function VolunteerForm({ events, roles }: { events: Option[]; roles: Option[] }) {
+  const eventRef = useRef<HTMLSelectElement>(null);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
@@ -46,6 +48,8 @@ export function VolunteerForm({ events, roles, initialEvent }: { events: Option[
 
   return (
     <div className="vol-form-card">
+      {/* /volunteer?event=slug (from an event page) picks that event. */}
+      <ReadUrl onRead={(u) => { const e = u.get("event"); if (e && eventRef.current && events.some((o) => o.value === e)) eventRef.current.value = e; }} />
       <form ref={formRef} onSubmit={onSubmit} noValidate className="auth-form">
         <div className="vol-two">
           <div>
@@ -62,7 +66,7 @@ export function VolunteerForm({ events, roles, initialEvent }: { events: Option[
         <div className="vol-two">
           <div>
             <label htmlFor={`${uid}-event`} className="auth-label">Event</label>
-            <select id={`${uid}-event`} name="event" className="field-input vol-select" defaultValue={initialEvent ?? ""} {...field("event")}>
+            <select ref={eventRef} id={`${uid}-event`} name="event" className="field-input vol-select" defaultValue="" {...field("event")}>
               <option value="" disabled>Choose an event</option>
               <option value="any">Any event</option>
               {events.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

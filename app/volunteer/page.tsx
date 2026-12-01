@@ -11,19 +11,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/volunteer" },
 };
 
-type SP = Promise<{ event?: string }>;
-
-export default async function VolunteerPage({ searchParams }: { searchParams: SP }) {
-  const { event } = await searchParams;
+export default function VolunteerPage() {
   const upcoming = filterEvents({});
-  const chosen = event && getEvent(event) ? event : undefined;
   const photo = getEvent("coastal-half-marathon")?.photo;
 
   return (
     <>
       <section className="wrap page-top" style={{ paddingBottom: 0 }}>
         <div className="vol-intro">
-          <div className="page-intro" data-reveal="" style={{ marginBottom: 0 }}>
+          <div className="page-intro" style={{ marginBottom: 0 }}>
             <Link href="/events" className="back" style={{ marginBottom: 24 }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
               All events
@@ -85,7 +81,6 @@ export default async function VolunteerPage({ searchParams }: { searchParams: SP
             <p className="lede">Tell us which event and role you&apos;d like. Volunteer sign-up isn&apos;t open yet, so for now nothing you enter is sent or saved.</p>
           </div>
           <VolunteerForm
-            initialEvent={chosen}
             events={upcoming.map((e) => ({ value: e.slug, label: `${e.name} · ${e.city}, ${eventDate(e).short}` }))}
             roles={ROLES.map((r) => ({ value: r.id, label: r.title }))}
           />

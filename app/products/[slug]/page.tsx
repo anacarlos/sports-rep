@@ -66,7 +66,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           </ol>
         </nav>
         <div className="detail">
-          <div className="gallery" data-reveal="">
+          <div className="gallery">
             <Media tone={p.tone} photo={p.photo} credit className="main" sizes="(max-width: 860px) 100vw, 600px" priority />
             <div className="thumbs" aria-hidden="true">
               {/* Detail crops of the same photo, as in the design's three detail tiles. */}
@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <Media tone={p.tone} photo={p.photo} decorative sizes="(max-width: 860px) 60vw, 420px" focus="40% 85%" zoom={2} />
             </div>
           </div>
-          <div className="buy" data-reveal="">
+          <div className="buy">
             <div>
               <span className="pill">{p.category}</span>
               <h1>{p.name}</h1>

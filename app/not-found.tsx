@@ -36,15 +36,15 @@ export default async function NotFound() {
         <div className="hero hero-404">
           <div className="hero-shade" />
           <div className="hero-copy">
-            <span className="glass-pill" {...reveal(0)}>404 · Page not found</span>
-            <h1 id="nf-title" {...reveal(1)}>Off the course.</h1>
-            <p {...reveal(2)}>The page you were looking for doesn&apos;t exist or has moved. Search for it, or pick up the route below.</p>
-            <form action="/search" role="search" className="nf-search" {...reveal(3)}>
+            <span className="glass-pill">404 · Page not found</span>
+            <h1 id="nf-title">Off the course.</h1>
+            <p>The page you were looking for doesn&apos;t exist or has moved. Search for it, or pick up the route below.</p>
+            <form action="/search" role="search" className="nf-search">
               <label htmlFor="nf-q" className="sr-only">Search Podium</label>
               <input id="nf-q" name="q" type="search" placeholder="Search pieces and events" />
               <button type="submit" className="btn btn-ink">Search</button>
             </form>
-            <div className="hero-actions" {...reveal(4)}>
+            <div className="hero-actions">
               <Link href="/" className="btn btn-glass">Back home</Link>
             </div>
           </div>

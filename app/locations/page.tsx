@@ -3,6 +3,19 @@ import Link from "next/link";
 import { Media } from "@/components/Media";
 import { eventDate, money } from "@/lib/catalog";
 import { locations, mapPoint } from "@/lib/locations";
+import { SHETLAND_BOX, UK_REGIONS, UK_VIEW } from "@/lib/ukMap";
+
+/** Region labels moved off the region's centre (map units), or null to leave a label out. */
+const REGION_LABEL: Record<string, [number, number] | null> = {
+  TLI: null, // London: the London pin names it.
+  TLD: [356, 622], // North West, clear of Yorkshire
+  TLE: [508, 588], // Yorkshire and the Humber
+  TLJ: [545, 925], // South East, clear of Bath and Brighton
+};
+/** Shorter names where the full one won't fit. */
+const REGION_NAME: Record<string, string> = {
+  TLE: "Yorkshire & Humber",
+};
 
 export const metadata: Metadata = {
   title: "Locations",
@@ -12,9 +25,10 @@ export const metadata: Metadata = {
 
 export default function LocationsPage() {
   const eventCount = locations.reduce((n, l) => n + l.events.length, 0);
+  const active = new Set(locations.map((l) => l.itl));
   return (
     <section className="wrap page-top">
-      <div className="page-intro" data-reveal="">
+      <div className="page-intro">
         <Link href="/" className="back" style={{ marginBottom: 24 }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
           Back to home
@@ -25,9 +39,23 @@ export default function LocationsPage() {
       </div>
 
       <div className="loc-layout">
-        <div className="loc-map-wrap" data-reveal="">
-          <nav className="loc-map" aria-label="Map of locations">
-            <span className="loc-compass" aria-hidden="true">N ↑</span>
+        <figure className="loc-map-wrap">
+          <nav className="loc-map" aria-label="Map of locations" style={{ aspectRatio: `${UK_VIEW.width} / ${UK_VIEW.height}` }}>
+            <svg className="loc-land" viewBox={`0 0 ${UK_VIEW.width} ${UK_VIEW.height}`} aria-hidden="true">
+              {UK_REGIONS.map((r) => (
+                <path key={r.code} d={r.d} className={active.has(r.code) ? "is-active" : undefined} />
+              ))}
+              <rect className="loc-inset" x={SHETLAND_BOX.x} y={SHETLAND_BOX.y} width={SHETLAND_BOX.width} height={SHETLAND_BOX.height} />
+            </svg>
+            {UK_REGIONS.filter((r) => REGION_LABEL[r.code] !== null).map((r) => {
+              const [x, y] = REGION_LABEL[r.code] ?? r.label;
+              return (
+                <span key={r.code} className="loc-region" aria-hidden="true" style={{ left: `${(x / UK_VIEW.width) * 100}%`, top: `${(y / UK_VIEW.height) * 100}%` }}>
+                  {REGION_NAME[r.code] ?? r.name}
+                </span>
+              );
+            })}
+            <span className="loc-inset-label" aria-hidden="true" style={{ left: `${((SHETLAND_BOX.x + SHETLAND_BOX.width) / UK_VIEW.width) * 100}%`, top: `${((SHETLAND_BOX.y + SHETLAND_BOX.height + 6) / UK_VIEW.height) * 100}%` }}>Shetland</span>
             {locations.map((l) => {
               const { x, y } = mapPoint(l);
               return (
@@ -37,9 +65,15 @@ export default function LocationsPage() {
                 </a>
               );
             })}
-            <span className="loc-scale">Positions are approximate. Not to scale.</span>
           </nav>
-        </div>
+          <figcaption className="loc-caption">
+            <ul className="loc-key">
+              <li><span className="loc-key-region" aria-hidden="true" />Regions with Podium events</li>
+              <li><span className="loc-key-dot" aria-hidden="true" />Event location</li>
+            </ul>
+            <p>The 12 UK regions (ITL1). Source: Office for National Statistics, licensed under the Open Government Licence v3.0. Contains OS data © Crown copyright and database right 2025.</p>
+          </figcaption>
+        </figure>
 
         <ol className="loc-list">
           {locations.map((l) => (

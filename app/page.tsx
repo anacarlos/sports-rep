@@ -72,9 +72,9 @@ export default async function Home() {
           <Media tone={2} photo={HERO_PHOTO} credit priority sizes="(max-width: 640px) 1px, (max-width: 1100px) 160vw, 100vw" className="hero-media" focus="50% 22%" />
           <div className="hero-shade" />
           <div className="hero-copy">
-            <h1 id="hero-title" {...reveal(0)}>Move well. Feel better.</h1>
-            <p {...reveal(1)}>Considered sportswear and curated events, made for the way you actually move.</p>
-            <div className="hero-actions" {...reveal(2)}>
+            <h1 id="hero-title">Move well. Feel better.</h1>
+            <p>Considered sportswear and curated events, made for the way you actually move.</p>
+            <div className="hero-actions">
               <Link href="/products" className="btn btn-glass">Shop the collection</Link>
               <Link href="/events" className="btn btn-glass-dark">Find an event</Link>
             </div>

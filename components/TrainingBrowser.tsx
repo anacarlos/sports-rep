@@ -4,19 +4,22 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { eventDate, getEvent, getProduct, type Product } from "@/lib/catalog";
 import { PLAN_SPORTS, plansFor, type Plan, type PlanSport } from "@/lib/training";
-import { useSyncUrl } from "./CollectionBrowser";
+import { ReadUrl, useSyncUrl } from "./UrlState";
 import { Media } from "./Media";
 
 const DEFAULTS = { sport: "Running" };
 
-export function TrainingBrowser({ initial }: { initial: PlanSport }) {
-  const [sport, setSport] = useState<PlanSport>(initial);
+const isSport = (s: string | null): s is PlanSport => (PLAN_SPORTS as readonly string[]).includes(s ?? "");
+
+export function TrainingBrowser() {
+  const [sport, setSport] = useState<PlanSport>("Running");
   const params = useMemo(() => ({ sport }), [sport]);
   useSyncUrl(params, DEFAULTS);
   const list = plansFor(sport);
 
   return (
     <>
+      <ReadUrl onRead={(u) => { const s = u.get("sport"); setSport(isSport(s) ? s : "Running"); }} />
       <div className="chip-row" data-reveal="">
         <div className="chips" role="group" aria-label="Choose a sport">
           {PLAN_SPORTS.map((s) => (

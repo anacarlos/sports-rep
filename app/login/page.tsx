@@ -10,10 +10,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-type SP = Promise<{ mode?: string }>;
-
-export default async function LoginPage({ searchParams }: { searchParams: SP }) {
-  const { mode } = await searchParams;
+export default function LoginPage() {
   const photo = getEvent("ridgeline-trail-30k")?.photo;
   return (
     <section className="edge auth-page">
@@ -26,7 +23,7 @@ export default async function LoginPage({ searchParams }: { searchParams: SP }) 
           </div>
         </Media>
         <div className="auth-side">
-          <AuthForm initial={mode === "signup" ? "signup" : "signin"} />
+          <AuthForm />
         </div>
       </div>
     </section>

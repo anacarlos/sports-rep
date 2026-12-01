@@ -1,27 +1,20 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CATEGORIES, filterProducts } from "@/lib/catalog";
 import type { RatingMap } from "@/lib/ratings";
 import { ProductCard } from "./Cards";
 import { SearchIcon } from "./SiteHeader";
+import { ReadUrl, useSyncUrl } from "./UrlState";
 
 export const DownloadIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
 );
 
-/** Keep the address bar in step with filters, without a navigation. */
-export function useSyncUrl(params: Record<string, string>, defaults: Record<string, string>) {
-  useEffect(() => {
-    const qs = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && v !== defaults[k])).toString();
-    window.history.replaceState(window.history.state, "", qs ? `?${qs}` : window.location.pathname);
-  }, [params, defaults]);
-}
-
-export function CollectionBrowser({ initial, ratings }: { initial: { q: string; category: string; sort: string }; ratings: RatingMap }) {
-  const [q, setQ] = useState(initial.q);
-  const [category, setCategory] = useState(initial.category || "All");
-  const [sort, setSort] = useState(initial.sort || "featured");
+export function CollectionBrowser({ ratings }: { ratings: RatingMap }) {
+  const [q, setQ] = useState(DEFAULTS.q);
+  const [category, setCategory] = useState(DEFAULTS.category);
+  const [sort, setSort] = useState(DEFAULTS.sort);
 
   const averages = useMemo(() => Object.fromEntries(Object.entries(ratings).map(([k, v]) => [k, v.average])), [ratings]);
   const list = filterProducts({ q, category, sort }, averages);
@@ -31,6 +24,7 @@ export function CollectionBrowser({ initial, ratings }: { initial: { q: string; 
 
   return (
     <>
+      <ReadUrl onRead={(u) => { setQ(u.get("q") ?? DEFAULTS.q); setCategory(u.get("category") ?? DEFAULTS.category); setSort(u.get("sort") ?? DEFAULTS.sort); }} />
       <form className="filter-bar" role="search" aria-label="Filter the collection" onSubmit={(e) => e.preventDefault()} data-reveal="">
         <label className="search-field">
           <SearchIcon />

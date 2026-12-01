@@ -37,6 +37,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* Runs before content paints, so scroll-reveal items start hidden without a flash. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Every photo is served by Unsplash: open that connection while the page is still loading.
+            React moves this <link> into <head>. */}
+        <link rel="preconnect" href="https://images.unsplash.com" />
         <a className="skip-link" href="#main">Skip to content</a>
         <JsonLd
           data={{

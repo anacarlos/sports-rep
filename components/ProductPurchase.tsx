@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { COLOURS, money, SIZES, type ColourName } from "@/lib/catalog";
 import { SizeFinder, type SizeChart } from "./SizeFinder";
+import { radioKeys } from "@/lib/radioKeys";
 import { useShop } from "./ShopProvider";
 
 /** Colour, size and "Add to bag" from the design. The bag is a browser-only preview. */
@@ -21,15 +22,16 @@ export function ProductPurchase({ slug, name, price, colours, sizing }: {
         <p className="option-label" id="colour-label"><b>Colour</b> <span className="muted">— {colours[colour]}</span></p>
         <div className="swatches" role="radiogroup" aria-labelledby="colour-label">
           {colours.map((c, i) => (
-            <button key={c} type="button" role="radio" aria-checked={i === colour} aria-label={c} className="swatch" style={{ background: COLOURS[c] }} onClick={() => setColour(i)} />
+            <button key={c} type="button" role="radio" aria-checked={i === colour} aria-label={c} className="swatch" style={{ background: COLOURS[c] }} onClick={() => setColour(i)}
+              {...radioKeys(colours.map((_, k) => k), colour, setColour, i)} />
           ))}
         </div>
       </div>
       <div>
         <p className="option-label" id="size-label"><b>Size</b> <span className="muted">— {size}</span></p>
         <div className="sizes" role="radiogroup" aria-labelledby="size-label">
-          {SIZES.map((z) => (
-            <button key={z} type="button" role="radio" aria-checked={z === size} className="size" onClick={() => setSize(z)}>{z}</button>
+          {SIZES.map((z, i) => (
+            <button key={z} type="button" role="radio" aria-checked={z === size} className="size" onClick={() => setSize(z)} {...radioKeys(SIZES, size, setSize, i)}>{z}</button>
           ))}
         </div>
         {sizing && <SizeFinder chart={sizing.chart} fit={sizing.fit} onPick={(s) => { setSize(s); toast(`Size ${s} selected`); }} />}

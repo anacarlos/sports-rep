@@ -21,7 +21,7 @@ export default function HelpPage() {
           mainEntity: faq.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a } })),
         }}
       />
-      <div className="page-intro" data-reveal="">
+      <div className="page-intro">
         <Link href="/" className="back" style={{ marginBottom: 24 }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
           Back to home

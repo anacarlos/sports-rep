@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
+import { ReadUrl } from "./UrlState";
 
 type Mode = "signin" | "signup";
 type Errors = Partial<Record<"name" | "email" | "password" | "terms", string>>;
@@ -12,8 +13,9 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * Sign in and create-account forms. There's no account system yet, so after the checks pass
  * nothing is sent or stored, and the message says so.
  */
-export function AuthForm({ initial }: { initial: Mode }) {
-  const [mode, setMode] = useState<Mode>(initial);
+export function AuthForm() {
+  const [mode, setMode] = useState<Mode>("signin");
+  const mounted = useRef(false);
   const [errors, setErrors] = useState<Errors>({});
   const [done, setDone] = useState("");
   const [showPw, setShowPw] = useState(false);
@@ -23,7 +25,9 @@ export function AuthForm({ initial }: { initial: Mode }) {
   const uid = useId();
 
   // Keep ?mode= in the address so "Create account" links can be shared.
+  // (Skips the first run, so it doesn't wipe ?mode=signup before ReadUrl applies it.)
   useEffect(() => {
+    if (!mounted.current) { mounted.current = true; return; }
     const url = mode === "signup" ? "?mode=signup" : window.location.pathname;
     window.history.replaceState(window.history.state, "", url);
   }, [mode]);
@@ -72,6 +76,7 @@ export function AuthForm({ initial }: { initial: Mode }) {
 
   return (
     <div className="auth-card">
+      <ReadUrl onRead={(u) => { const m: Mode = u.get("mode") === "signup" ? "signup" : "signin"; if (m !== mode) switchTo(m); }} />
       <div className="auth-tabs" role="group" aria-label="Choose">
         <button type="button" aria-pressed={mode === "signin"} onClick={() => switchTo("signin")}>Sign in</button>
         <button type="button" aria-pressed={mode === "signup"} onClick={() => switchTo("signup")}>Create account</button>

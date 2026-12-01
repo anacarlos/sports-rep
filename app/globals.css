@@ -55,6 +55,9 @@ input::placeholder, textarea::placeholder { color: var(--muted); }
 img { display: block; max-width: 100%; }
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
+/* On dark backgrounds and photos the dark ring disappears, so switch it to white. */
+.hero :focus-visible, .cta-photo :focus-visible, .footer-main :focus-visible, .vol-cta :focus-visible,
+.event-hero :focus-visible, .auth-media :focus-visible, .photo-credit a:focus-visible { outline-color: #fff; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; left: 16px; top: -64px; z-index: 100; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--bg); transition: top 0.2s; }
@@ -94,10 +97,12 @@ h1, h2, h3, p { margin: 0; }
 .btn-ghost { padding: 12px 22px; font-size: 14px; border-color: rgb(21 23 15 / 0.18); background: transparent; }
 .btn-ghost:hover { background: rgb(21 23 15 / 0.04); color: var(--ink); }
 .btn-glass {
-  color: #fff; background: rgb(255 255 255 / 0.2); border-color: rgb(255 255 255 / 0.4);
+  /* A light frost over a faint dark tint, so white text stays readable on bright photos. */
+  color: #fff; background: linear-gradient(rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.16)), rgb(21 23 15 / 0.24); border-color: rgb(255 255 255 / 0.45);
+  text-shadow: 0 1px 2px rgb(21 23 15 / 0.25);
   backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
 }
-.btn-glass:hover { color: #fff; background: rgb(255 255 255 / 0.32); }
+.btn-glass:hover { color: #fff; background: linear-gradient(rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.26)), rgb(21 23 15 / 0.24); }
 .btn-glass-dark { color: #fff; background: rgb(21 23 15 / 0.22); border-color: rgb(255 255 255 / 0.28); backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3); }
 .btn-glass-dark:hover { color: #fff; background: rgb(21 23 15 / 0.36); }
 .btn-block { width: 100%; height: 58px; font-size: 16px; }
@@ -215,8 +220,8 @@ html { scroll-padding-top: 88px; }
 /* Toast */
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 90; max-width: calc(100% - 32px);
-  padding: 14px 22px; border-radius: 999px; background: rgb(21 23 15 / 0.88); color: var(--bg); font-size: 14px;
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgb(21 23 15 / 0.18);
+  padding: 14px 22px; border-radius: 999px; background: rgb(21 23 15 / 0.92); color: var(--bg); font-size: 14px;
+  box-shadow: 0 10px 30px rgb(21 23 15 / 0.18);
 }
 
 /* ---------------------------------------------------------------- media placeholders */
@@ -229,9 +234,9 @@ html { scroll-padding-top: 88px; }
 /* Photographer credit (Unsplash). Sits above a card's stretched link so it stays clickable. */
 .photo-credit {
   position: absolute; right: 10px; bottom: 10px; z-index: 2; max-width: calc(100% - 20px);
-  padding: 4px 9px; border-radius: 999px; background: rgb(21 23 15 / 0.55); color: rgb(255 255 255 / 0.92);
+  /* No blur here: credits repeat on every photo, and blur is costly to draw on phones. */
+  padding: 4px 9px; border-radius: 999px; background: rgb(21 23 15 / 0.66); color: rgb(255 255 255 / 0.94);
   font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
 .photo-credit a { color: #fff; text-decoration: underline; text-underline-offset: 2px; }
 .photo-credit a:hover { color: #fff; }
@@ -345,8 +350,8 @@ html { scroll-padding-top: 88px; }
 .card .media { border-radius: 24px; }
 .card .media.portrait { aspect-ratio: 4 / 5; }
 .card .media.landscape { aspect-ratio: 4 / 3; }
-.media-tag { position: absolute; top: 14px; left: 14px; padding: 6px 12px; border-radius: 999px; background: rgb(250 248 244 / 0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 12px; font-weight: 500; }
-.date-chip { position: absolute; top: 14px; left: 14px; width: 62px; padding: 9px 0 8px; border-radius: 18px; background: rgb(250 248 244 / 0.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.media-tag { position: absolute; top: 14px; left: 14px; padding: 6px 12px; border-radius: 999px; background: rgb(250 248 244 / 0.92); font-size: 12px; font-weight: 500; }
+.date-chip { position: absolute; top: 14px; left: 14px; width: 62px; padding: 9px 0 8px; border-radius: 18px; background: rgb(250 248 244 / 0.94); display: flex; flex-direction: column; align-items: center; line-height: 1; }
 .date-chip b { font-family: var(--display); font-weight: 400; font-size: 26px; letter-spacing: -0.03em; }
 .date-chip span { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 4px; }
 .card-row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
@@ -691,18 +696,26 @@ html { scroll-padding-top: 88px; }
 /* ---------------------------------------------------------------- locations */
 .loc-layout { display: grid; grid-template-columns: minmax(280px, 5fr) 7fr; gap: clamp(24px, 4vw, 56px); align-items: start; }
 .loc-map-wrap { position: sticky; top: 96px; }
-.loc-map {
-  position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 32px; overflow: hidden;
-  background: radial-gradient(circle at 1px 1px, rgb(21 23 15 / 0.14) 1px, transparent 1.5px) 0 0 / 18px 18px, linear-gradient(170deg, #eff0f2 0%, #e4e2cf 55%, #cfcca3 100%);
-}
-.loc-pin { position: absolute; display: flex; align-items: center; gap: 8px; transform: translate(-7px, -50%); color: var(--ink); white-space: nowrap; }
-.loc-pin.label-left { flex-direction: row-reverse; transform: translate(calc(-100% + 7px), -50%); }
-.loc-dot { width: 14px; height: 14px; flex: none; border-radius: 999px; background: var(--ink); box-shadow: 0 0 0 5px rgb(21 23 15 / 0.12); transition: transform 0.3s var(--ease); }
-.loc-name { padding: 5px 11px; border-radius: 999px; background: rgb(250 248 244 / 0.88); font-size: 13px; font-weight: 500; backdrop-filter: blur(8px); }
+.loc-map-wrap { margin: 0; }
+.loc-map { position: relative; display: block; container-type: inline-size; border-radius: 16px; overflow: hidden; background: #eef1f3; border: 1px solid var(--line, rgb(21 23 15 / 0.1)); }
+.loc-land { position: absolute; inset: 0; width: 100%; height: 100%; }
+.loc-land path { fill: #fbfaf7; stroke: #a9a99f; stroke-width: 0.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.loc-land path.is-active { fill: #e3dfcd; }
+.loc-inset { fill: none; stroke: #a9a99f; stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.loc-region, .loc-inset-label { position: absolute; transform: translate(-50%, -50%); font-size: clamp(8px, 2.15cqw, 10px); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6f6f66; white-space: nowrap; pointer-events: none; }
+.loc-inset-label { transform: translateX(-100%); }
+.loc-pin { position: absolute; display: flex; align-items: center; gap: 6px; transform: translate(-5px, -50%); color: var(--ink); white-space: nowrap; }
+.loc-pin.label-left { flex-direction: row-reverse; transform: translate(calc(-100% + 5px), -50%); }
+.loc-dot { width: 10px; height: 10px; flex: none; border-radius: 999px; background: var(--ink); box-shadow: 0 0 0 2px #fff; }
+.loc-name { font-size: clamp(12px, 2.8cqw, 13px); font-weight: 600; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff; }
 .loc-pin:hover { color: var(--ink); }
-.loc-pin:hover .loc-dot, .loc-pin:focus-visible .loc-dot { transform: scale(1.3); }
-.loc-compass { position: absolute; top: 18px; left: 20px; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
-.loc-scale { position: absolute; left: 20px; bottom: 16px; font-size: 12px; color: var(--muted); }
+.loc-pin:hover .loc-name, .loc-pin:focus-visible .loc-name { text-decoration: underline; text-underline-offset: 3px; }
+.loc-caption { margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.loc-caption p { margin: 10px 0 0; }
+.loc-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--ink); font-size: 13px; }
+.loc-key li { display: flex; align-items: center; gap: 8px; }
+.loc-key-region { width: 14px; height: 14px; border-radius: 3px; background: #e3dfcd; border: 1px solid #a9a99f; }
+.loc-key-dot { width: 10px; height: 10px; border-radius: 999px; background: var(--ink); }
 .loc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
 .loc-card { border-radius: 32px; background: var(--band); overflow: hidden; scroll-margin-top: 96px; }
 .loc-photo { aspect-ratio: 16 / 7; }
@@ -722,7 +735,7 @@ html { scroll-padding-top: 88px; }
 @media (max-width: 860px) {
   .loc-layout { grid-template-columns: 1fr; }
   .loc-map-wrap { position: static; }
-  .loc-map { aspect-ratio: 1 / 1; max-height: 420px; width: 100%; }
+  .loc-map-wrap { max-width: 460px; width: 100%; margin-inline: auto; }
 }
 
 /* ---------------------------------------------------------------- help centre */

@@ -3,10 +3,12 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitFeedback, type FeedbackState } from "@/app/actions";
 import { FIT_LABEL, FITS } from "@/lib/guides";
+import { radioKeys } from "@/lib/radioKeys";
 import { useShop } from "./ShopProvider";
 
 const WORDS = ["Tap a star to rate", "Not for me", "Could be better", "Good", "Very good", "Loved it"];
 const initial: FeedbackState = { status: "idle" };
+const STAR_VALUES = [1, 2, 3, 4, 5];
 
 export function ReviewForm({ targetType, targetSlug, prompt }: { targetType: "product" | "event"; targetSlug: string; prompt: string }) {
   const [state, action, pending] = useActionState(submitFeedback, initial);
@@ -45,11 +47,7 @@ export function ReviewForm({ targetType, targetSlug, prompt }: { targetType: "pr
             <button
               key={n} type="button" role="radio" aria-checked={stars === n} aria-label={`${n} star${n > 1 ? "s" : ""}, ${WORDS[n]}`}
               className={n <= shown ? "lit" : ""} onClick={() => setStars(n)} onMouseEnter={() => setHover(n)}
-              tabIndex={stars ? (stars === n ? 0 : -1) : n === 1 ? 0 : -1}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); setStars(Math.min(5, (stars || 0) + 1)); }
-                if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); setStars(Math.max(1, (stars || 2) - 1)); }
-              }}
+              {...radioKeys(STAR_VALUES, stars || undefined, setStars, n - 1)}
             >★</button>
           ))}
           <span className="star-word" aria-hidden="true">{WORDS[shown]}</span>

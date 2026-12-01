@@ -3,13 +3,14 @@
 import { useMemo, useState } from "react";
 import { CITIES, filterEvents, SPORTS } from "@/lib/catalog";
 import { EventCard } from "./Cards";
-import { DownloadIcon, useSyncUrl } from "./CollectionBrowser";
+import { DownloadIcon } from "./CollectionBrowser";
+import { ReadUrl, useSyncUrl } from "./UrlState";
 
 const DEFAULTS = { sport: "All", city: "All" };
 
-export function EventsBrowser({ initial }: { initial: { sport: string; city: string } }) {
-  const [sport, setSport] = useState(initial.sport || "All");
-  const [city, setCity] = useState(initial.city || "All");
+export function EventsBrowser() {
+  const [sport, setSport] = useState(DEFAULTS.sport);
+  const [city, setCity] = useState(DEFAULTS.city);
   const list = filterEvents({ sport, city });
   const params = useMemo(() => ({ sport, city }), [sport, city]);
   useSyncUrl(params, DEFAULTS);
@@ -17,6 +18,7 @@ export function EventsBrowser({ initial }: { initial: { sport: string; city: str
 
   return (
     <>
+      <ReadUrl onRead={(u) => { setSport(u.get("sport") ?? DEFAULTS.sport); setCity(u.get("city") ?? DEFAULTS.city); }} />
       <div className="chip-row" data-reveal="">
         <div className="chips" role="group" aria-label="Filter by sport">
           {["All", ...SPORTS].map((c) => (

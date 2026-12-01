@@ -26,7 +26,7 @@ export default async function SearchPage({ searchParams }: { searchParams: SP })
 
   return (
     <section className="wrap page-top">
-      <div className="page-intro" data-reveal="">
+      <div className="page-intro">
         <p className="eyebrow">Search</p>
         <h1 className="display h-page">Find something</h1>
         <form method="get" role="search" className="filter-bar" style={{ marginTop: 28 }}>
