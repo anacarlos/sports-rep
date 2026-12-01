@@ -38,7 +38,7 @@ const HERO_PHOTO: Photo = {
 
 const icon = (children: React.ReactNode) => (
   <span className="trust-icon" aria-hidden="true">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15170F" strokeWidth="1.4" strokeLinejoin="round">{children}</svg>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">{children}</svg>
   </span>
 );
 

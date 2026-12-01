@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
@@ -90,6 +91,7 @@ export function SiteHeader() {
           {NAV_AFTER.map(navLink)}
         </nav>
         <div className="header-actions">
+          <ThemeToggle />
           <Link href="/search" className="icon-circle" aria-label="Search"><SearchIcon /></Link>
           <Link href="/login" className="icon-circle account-btn" aria-label="Sign in or create an account" aria-current={active("/login") ? "page" : undefined}><UserIcon /></Link>
           <button type="button" className="bag-btn" onClick={openBag} aria-label={`Bag, ${bagCount} item${bagCount === 1 ? "" : "s"}`}>
