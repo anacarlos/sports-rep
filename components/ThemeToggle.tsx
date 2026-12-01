@@ -1,36 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type Theme = "light" | "dark";
 
 /**
- * Sun/moon switch between light and dark mode. The choice is saved in localStorage; until
- * someone picks, the site follows their device setting. The inline script in layout.tsx sets
- * <html data-theme> before the page paints, so there's no flash of the wrong theme.
+ * Sun/moon switch between light and dark mode. Every visit opens in light mode (set on <html>
+ * in layout.tsx); clicking the moon switches to dark for the rest of that visit, and the sun
+ * switches back. Moving between pages keeps the choice, because <html> stays in place.
  */
 export function ThemeToggle() {
-  // Unknown on the server; read from <html> once mounted.
-  const [theme, setTheme] = useState<Theme | null>(null);
-
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-    // Follow the device setting while the visitor hasn't chosen one here.
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => {
-      if (localStorage.getItem("theme")) return;
-      const next: Theme = mq.matches ? "dark" : "light";
-      document.documentElement.dataset.theme = next;
-      setTheme(next);
-    };
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
+  const [theme, setTheme] = useState<Theme>("light");
 
   function toggle() {
     const next: Theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch {}
     setTheme(next);
   }
 
@@ -40,7 +24,7 @@ export function ThemeToggle() {
       className="icon-circle theme-toggle"
       onClick={toggle}
       aria-label="Dark mode"
-      aria-pressed={theme === null ? undefined : theme === "dark"}
+      aria-pressed={theme === "dark"}
       title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
     >
       <svg className="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

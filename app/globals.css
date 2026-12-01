@@ -887,7 +887,7 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 /* ---------------------------------------------------------------- dark mode
    Soft, warm grays taken from the ink and olive tones (no pure black). Ink and page colours
    swap, so every "ink button on page" pairing inverts on its own. Photos keep their own
-   dark shades. Set on <html data-theme="dark"> by the script in layout.tsx and ThemeToggle. */
+   dark shades. Pages open in light mode; the moon button (ThemeToggle) sets data-theme="dark". */
 :root[data-theme="dark"] {
   --ink: #ebeae3;
   --bg: #1d1f1b;
