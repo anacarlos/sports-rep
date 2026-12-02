@@ -1,8 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getEvent, getProduct } from "@/lib/catalog";
-import { addFeedback, type TargetType } from "@/lib/feedback";
+import { addFeedback, REVIEWS_TAG, type TargetType } from "@/lib/feedback";
 import { FITS, type Fit } from "@/lib/guides";
 
 export type FeedbackState = {
@@ -41,7 +41,14 @@ export async function submitFeedback(_prev: FeedbackState, formData: FormData): 
     return { status: "error", message: "Please check the highlighted fields.", errors, values };
   }
 
-  await addFeedback({ targetType, targetSlug, name, rating, body, ...(fit && { fit }) });
+  try {
+    await addFeedback({ targetType, targetSlug, name, rating, body, ...(fit && { fit }) });
+  } catch (err) {
+    console.error("Saving a review failed:", err);
+    return { status: "error", message: "Sorry, we couldn't save your review. Please try again in a moment.", values };
+  }
+
+  updateTag(REVIEWS_TAG);
 
   revalidatePath(`/${targetType}s/${targetSlug}`);
   revalidatePath(`/${targetType}s`);

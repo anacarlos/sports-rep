@@ -86,6 +86,7 @@ export function ReviewForm({ targetType, targetSlug, prompt }: { targetType: "pr
       </button>
       <div ref={statusRef} tabIndex={-1} role="status" aria-live="polite" style={{ outline: "none" }}>
         {state.status === "success" && <p style={{ fontSize: 14 }}>{state.message}</p>}
+        {state.status === "error" && <p className="field-error" style={{ marginLeft: 0 }}>{state.message}</p>}
       </div>
     </form>
   );
