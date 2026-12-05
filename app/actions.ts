@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { getEvent, getProduct } from "@/lib/catalog";
 import { addFeedback, REVIEWS_TAG, type TargetType } from "@/lib/feedback";
 import { FITS, type Fit } from "@/lib/guides";
+import { addSubscriber, checkSubscriber, type SubscriberErrors } from "@/lib/newsletter";
 
 export type FeedbackState = {
   status: "idle" | "success" | "error";
@@ -55,4 +56,23 @@ export async function submitFeedback(_prev: FeedbackState, formData: FormData): 
   revalidatePath("/insights");
   revalidatePath("/");
   return { status: "success", message: "Thank you. Your review is live below." };
+}
+
+export type SubscribeResult = { ok: boolean; errors?: SubscriberErrors };
+
+/** Newsletter sign-up. New and existing subscribers get the same answer, so nobody can check who's on the list. */
+export async function subscribe(input: { first: string; last: string; email: string; website: string }): Promise<SubscribeResult> {
+  // Honeypot: real visitors never see or fill this field.
+  if (input?.website) return { ok: true };
+
+  const { values, errors, ok } = checkSubscriber(input);
+  if (!ok) return { ok: false, errors };
+
+  try {
+    await addSubscriber(values);
+    return { ok: true };
+  } catch (err) {
+    console.error("Saving a newsletter sign-up failed:", err);
+    return { ok: false };
+  }
 }
