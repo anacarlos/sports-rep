@@ -10,7 +10,7 @@ export const HELP: HelpTopic[] = [
     items: [
       { q: "What is Podium?", a: "Podium makes considered sportswear and runs small-field sports events: races, swims, rides, tennis and charity football. The site lets you browse the collection, find events, follow free workout plans and read honest reviews." },
       { q: "How do I find my way around?", a: "The header has links to the Collection, Events and Insights. The Guides menu holds the workout plans and a guide for every event. On a phone, the same links are in the menu button at the top right. The header stays at the top as you scroll.", links: [["Home", "/"]] },
-      { q: "What works today, and what's coming?", a: "You can browse, search, read and post reviews, download data, and follow the plans. You can also subscribe to the newsletter. Checkout, event booking, volunteering and accounts aren't open yet. Where you can try them, the site says clearly that nothing has been bought, booked or stored." },
+      { q: "What works today, and what's coming?", a: "You can browse, search, read and post reviews, download data, and follow the plans. You can also try the newsletter sign-up, which saves your details but sends no emails. Checkout, event booking, volunteering and accounts aren't open yet. Where you can try them, the site says clearly that nothing has been bought, booked or stored." },
       { q: "How do I contact Podium?", a: "There's no support inbox yet, because orders and bookings aren't open. Contact details will appear here when they are." },
     ],
   },
@@ -89,7 +89,8 @@ export const HELP: HelpTopic[] = [
   {
     id: "newsletter", title: "Newsletter", intro: "Race-day notes by email.",
     items: [
-      { q: "How do I sign up?", a: "Use the Race-day notes form at the bottom of every page: add your first name, last name and email address, then press Subscribe. We save those details so we can send you race-day notes." },
+      { q: "How do I sign up?", a: "Use the Race-day notes form at the bottom of every page: add a first name, last name and email address, then press Subscribe. Podium is a demo site, so please use made-up details rather than your real ones." },
+      { q: "Will I get emails?", a: "No. Sign-ups are saved so the form can be tried out, but no emails are sent, and the list may be cleared at any time." },
     ],
   },
   {
@@ -104,7 +105,7 @@ export const HELP: HelpTopic[] = [
   {
     id: "privacy", title: "Privacy and data", intro: "What we keep, and where.",
     items: [
-      { q: "What do you store about me?", a: "If you post a review: your name, rating, text and fit answer, which are public. If you subscribe to race-day notes: your first name, last name, email address and the date, which are private and only used for the newsletter. Both are kept in our database, hosted by Supabase. Your bag and noted entries stay in your own browser." },
+      { q: "What do you store about me?", a: "If you post a review: your name, rating, text and fit answer, which are public. If you subscribe to race-day notes: the first name, last name, email address and date, which are private and never shown on the site. No emails are sent, and the list may be cleared at any time. Both are kept in our database, hosted by Supabase. Your bag and noted entries stay in your own browser." },
       { q: "Do you use tracking cookies?", a: "No. The site doesn't use advertising or analytics cookies." },
       { q: "Where do the photos come from?", a: "Product and event photos are free photos from Unsplash, loaded from Unsplash and credited to each photographer." },
     ],

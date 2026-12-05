@@ -54,7 +54,7 @@ export function Newsletter() {
     try {
       const res = await subscribe({ ...values, website });
       if (res.ok) {
-        setDone(`Thanks, ${values.first.trim()}. You're on the list for race-day notes.`);
+        setDone(`Thanks, ${values.first.trim()}. You're on the demo list. No emails will be sent.`);
         setValues({ first: "", last: "", email: "" });
       } else if (res.errors) showErrors(res.errors);
       else setFailed(true);
@@ -72,7 +72,8 @@ export function Newsletter() {
       <div className="nl-inner">
         <div>
           <h2 id={`${uid}-title`} className="nl-title">Subscribe to race-day notes</h2>
-          <p className="nl-sub">New pieces, event openings and training tips from Podium, once a month. No spam, and you can leave any time.</p>
+          <p className="nl-sub">New pieces, event openings and training tips from Podium, once a month.</p>
+          <p className="nl-sub nl-demo"><strong>Podium is a demo site.</strong> Sign-ups are saved but no emails are sent, and the list may be cleared at any time. Please use made-up details, not your real ones.</p>
         </div>
         <div>
           <form ref={formRef} onSubmit={onSubmit} noValidate>

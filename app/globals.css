@@ -547,6 +547,8 @@ html { scroll-padding-top: 88px; }
 .nl-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px 64px; align-items: center; padding-block: clamp(40px, 5vw, 64px); }
 .nl-title { font-family: var(--display); font-weight: 500; font-size: clamp(28px, 3vw, 38px); letter-spacing: -0.03em; line-height: 1.1; }
 .nl-sub { margin: 14px 0 0; max-width: 440px; font-size: 15px; line-height: 1.6; color: var(--muted); }
+.nl-demo { margin-top: 10px; font-size: 13px; line-height: 1.5; }
+.nl-demo strong { color: var(--ink); font-weight: 600; }
 /* One white pill: first name | last name | email | Subscribe */
 .nl-pill { display: flex; align-items: center; padding: 6px; border-radius: 999px; background: var(--surface); box-shadow: 0 18px 40px -12px rgb(var(--shadow-rgb) / 0.18), 0 2px 6px rgb(var(--shadow-rgb) / 0.05); }
 .nl-pill:focus-within { box-shadow: 0 0 0 2px var(--ink), 0 18px 40px -12px rgb(var(--shadow-rgb) / 0.18); }
