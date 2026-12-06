@@ -1,5 +1,6 @@
 "use client";
 
+import { Show, UserButton } from "@clerk/nextjs";
 import { HeaderSearch } from "./HeaderSearch";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
@@ -95,7 +96,12 @@ export function SiteHeader() {
           <ThemeToggle />
           <HeaderSearch />
           <Link href="/search" className="icon-circle search-link" aria-label="Search"><SearchIcon /></Link>
-          <Link href="/login" className="icon-circle account-btn" aria-label="Sign in or create an account" aria-current={active("/login") ? "page" : undefined}><UserIcon /></Link>
+          <Show when="signed-out">
+            <Link href="/sign-in" className="icon-circle account-btn" aria-label="Sign in or create an account" aria-current={active("/sign-in") || active("/sign-up") ? "page" : undefined}><UserIcon /></Link>
+          </Show>
+          <Show when="signed-in">
+            <span className="user-btn"><UserButton /></span>
+          </Show>
           <button type="button" className="bag-btn" onClick={openBag} aria-label={`Bag, ${bagCount} item${bagCount === 1 ? "" : "s"}`}>
             Bag<span className="bag-count" aria-hidden="true">{bagCount}</span>
           </button>
@@ -116,7 +122,7 @@ export function SiteHeader() {
               <Link key={n.href} href={n.href} aria-current={(n.href === "/" ? pathname === "/" : active(n.href)) ? "page" : undefined}>{n.label}</Link>
             ))}
             <MobileGuides pathname={pathname} onNavigate={() => setMenuOpen(false)} />
-            {[...NAV_AFTER, { href: "/locations", label: "Locations" }, { href: "/volunteer", label: "Volunteer" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }, { href: "/login", label: "Sign in" }].map(navLink)}
+            {[...NAV_AFTER, { href: "/locations", label: "Locations" }, { href: "/volunteer", label: "Volunteer" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }, { href: "/sign-in", label: "Sign in" }].map(navLink)}
           </nav>
           <p>{SITE.tagline}</p>
         </div>

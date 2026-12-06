@@ -7,3 +7,6 @@ next-env.d.ts
 
 # Runtime feedback written by the app (seed file is tracked)
 data/*.tmp
+
+# Clerk keyless-mode keys (development only)
+.clerk/
