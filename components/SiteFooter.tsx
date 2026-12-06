@@ -21,7 +21,7 @@ const COLUMNS: { title: string; links: { label: string; href: string; download?:
       { label: "Reviews CSV", href: "/api/export/feedback", download: true },
     ],
   },
-  { title: "Explore", links: [{ label: "Workout plans", href: "/training" }, { label: "Locations", href: "/locations" }, { label: "Volunteer", href: "/volunteer" }, { label: "Help", href: "/help" }, { label: "Sign in", href: "/login" }, { label: "Search", href: "/search" }, { label: "Home", href: "/" }] },
+  { title: "Explore", links: [{ label: "Workout plans", href: "/training" }, { label: "Locations", href: "/locations" }, { label: "Volunteer", href: "/volunteer" }, { label: "Help", href: "/help" }, { label: "Sign in", href: "/sign-in" }, { label: "Search", href: "/search" }, { label: "Home", href: "/" }] },
 ];
 
 export function SiteFooter() {
