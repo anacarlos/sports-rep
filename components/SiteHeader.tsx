@@ -1,5 +1,6 @@
 "use client";
 
+import { HeaderSearch } from "./HeaderSearch";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -92,7 +93,8 @@ export function SiteHeader() {
         </nav>
         <div className="header-actions">
           <ThemeToggle />
-          <Link href="/search" className="icon-circle" aria-label="Search"><SearchIcon /></Link>
+          <HeaderSearch />
+          <Link href="/search" className="icon-circle search-link" aria-label="Search"><SearchIcon /></Link>
           <Link href="/login" className="icon-circle account-btn" aria-label="Sign in or create an account" aria-current={active("/login") ? "page" : undefined}><UserIcon /></Link>
           <button type="button" className="bag-btn" onClick={openBag} aria-label={`Bag, ${bagCount} item${bagCount === 1 ? "" : "s"}`}>
             Bag<span className="bag-count" aria-hidden="true">{bagCount}</span>
