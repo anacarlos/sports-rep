@@ -719,8 +719,6 @@ html { scroll-padding-top: 88px; }
 .auth-check + .field-error { margin-left: 30px; }
 .auth-status { outline: none; }
 .auth-status:empty { display: none; }
-.user-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
-.auth-side .cl-rootBox { width: min(100%, 440px); }
 .noted-msg { margin: 0; padding: 16px 18px; border-radius: 20px; background: var(--band); font-size: 14px; line-height: 1.5; }
 .auth-switch { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
 .auth-switch button { border: 0; background: none; padding: 0; font: inherit; font-weight: 500; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

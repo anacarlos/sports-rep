@@ -1,5 +1,5 @@
 // Help centre content: one topic for every part of the site.
-// Keep answers honest about what's live (no checkout or bookings yet; accounts run on Clerk).
+// Keep answers honest about what's live (no checkout, bookings or accounts yet).
 
 export type HelpItem = { q: string; a: string; links?: [string, string][] };
 export type HelpTopic = { id: string; title: string; intro: string; items: HelpItem[] };
@@ -10,7 +10,7 @@ export const HELP: HelpTopic[] = [
     items: [
       { q: "What is Podium?", a: "Podium makes considered sportswear and runs small-field sports events: races, swims, rides, tennis and charity football. The site lets you browse the collection, find events, follow free workout plans and read honest reviews." },
       { q: "How do I find my way around?", a: "The header has links to the Collection, Events and Insights. The Guides menu holds the workout plans and a guide for every event. On a phone, the same links are in the menu button at the top right. The header stays at the top as you scroll.", links: [["Home", "/"]] },
-      { q: "What works today, and what's coming?", a: "You can browse, search, read and post reviews, download data, and follow the plans. You can also try the newsletter sign-up, which saves your details but sends no emails. You can create an account and sign in with Google, GitHub or email. Checkout, event booking and volunteering aren't open yet. Where you can try them, the site says clearly that nothing has been bought, booked or stored." },
+      { q: "What works today, and what's coming?", a: "You can browse, search, read and post reviews, download data, and follow the plans. You can also try the newsletter sign-up, which saves your details but sends no emails. Checkout, event booking, volunteering and accounts aren't open yet. Where you can try them, the site says clearly that nothing has been bought, booked or stored." },
       { q: "How do I contact Podium?", a: "There's no support inbox yet, because orders and bookings aren't open. Contact details will appear here when they are." },
     ],
   },
@@ -59,7 +59,7 @@ export const HELP: HelpTopic[] = [
       { q: "How do I write a review?", a: "Scroll to Reviews on any product or event page. Pick a star rating, add your name and a few lines, and press Post review. Your review appears straight away." },
       { q: "What is the fit question?", a: "On product reviews you can say whether a piece runs small, true to size or large. It's optional, and the answers are summed up above the reviews to help others choose a size." },
       { q: "What makes a helpful review?", a: "Say how you used it and for how long. For clothing, mention fit and how it washed. For events, mention the course, the organisation and the finish." },
-      { q: "Can I edit or delete my review?", a: "Not yet. Reviews aren't linked to accounts yet, so there's no way to prove a review is yours." },
+      { q: "Can I edit or delete my review?", a: "Not yet, because there are no accounts to tie reviews to. This will come with accounts." },
       { q: "Why couldn't I post my review?", a: "Check the highlighted fields: you need a rating, your name and at least 12 characters of text. If the site shows an error after that, try again later." },
     ],
   },
@@ -80,8 +80,8 @@ export const HELP: HelpTopic[] = [
   {
     id: "account", title: "Your account", intro: "Signing in and what's saved on your device.",
     items: [
-      { q: "Can I create an account?", a: "Yes: create one with Google, GitHub or your email address. Accounts are run by Clerk, our sign-in provider, which keeps your name, email address and profile picture. Your bag and noted entries still stay on your device for now.", links: [["Create an account", "/sign-up"], ["Sign in", "/sign-in"]] },
-      { q: "I forgot my password.", a: "If you signed up with Google or GitHub, there's no Podium password: use that account's own recovery. If you signed up with your email, choose Forgot password on the sign-in page." },
+      { q: "Can I create an account?", a: "The sign-in and create-account page is ready, but accounts aren't open yet. When you submit the form, nothing is sent or saved.", links: [["Sign in or create an account", "/login"]] },
+      { q: "I forgot my password.", a: "Accounts aren't open yet, so there's no password to reset. When accounts open, you'll be able to reset it from the sign-in page." },
       { q: "What's saved on this device?", a: "Your bag and the event entries you've noted are kept in your browser's local storage, only on this device. Nothing about them is sent to us." },
       { q: "How do I clear what's saved?", a: "Remove items from your bag, or clear this site's data in your browser settings. That removes both your bag and your noted entries." },
     ],
@@ -105,7 +105,7 @@ export const HELP: HelpTopic[] = [
   {
     id: "privacy", title: "Privacy and data", intro: "What we keep, and where.",
     items: [
-      { q: "What do you store about me?", a: "If you post a review: your name, rating, text and fit answer, which are public. If you subscribe to race-day notes: the first name, last name, email address and date, which are private and never shown on the site. No emails are sent, and the list may be cleared at any time. Both are kept in our database, hosted by Supabase. If you create an account: your name, email address and profile picture, kept by Clerk, our sign-in provider. Your bag and noted entries stay in your own browser." },
+      { q: "What do you store about me?", a: "If you post a review: your name, rating, text and fit answer, which are public. If you subscribe to race-day notes: the first name, last name, email address and date, which are private and never shown on the site. No emails are sent, and the list may be cleared at any time. Both are kept in our database, hosted by Supabase. Your bag and noted entries stay in your own browser." },
       { q: "Do you use tracking cookies?", a: "No. The site doesn't use advertising or analytics cookies." },
       { q: "Where do the photos come from?", a: "Product and event photos are free photos from Unsplash, loaded from Unsplash and credited to each photographer." },
     ],

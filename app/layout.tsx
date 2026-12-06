@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { ClerkProvider } from "@clerk/nextjs";
 import { Inter, Inter_Tight } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -23,24 +22,6 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: SITE.name, locale: "en_GB", url: "/" },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
-};
-
-// Clerk's sign-in boxes and account menu use the site's own colours, so they follow light and dark mode.
-const CLERK_LOOK = {
-  variables: {
-    colorPrimary: "var(--ink)",
-    colorPrimaryForeground: "var(--bg)",
-    colorBackground: "var(--surface)",
-    colorForeground: "var(--ink)",
-    colorMutedForeground: "var(--muted)",
-    colorInput: "var(--surface)",
-    colorInputForeground: "var(--ink)",
-    colorBorder: "var(--border)",
-    colorDanger: "var(--error)",
-    colorNeutral: "var(--ink)",
-    fontFamily: "var(--body)",
-    borderRadius: "14px",
-  },
 };
 
 export const viewport: Viewport = {
@@ -75,13 +56,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             },
           }}
         />
-        <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" appearance={CLERK_LOOK}>
-          <ShopProvider>
-            <SiteHeader />
-            <main id="main" tabIndex={-1}>{children}</main>
-            <SiteFooter />
-          </ShopProvider>
-        </ClerkProvider>
+        <ShopProvider>
+          <SiteHeader />
+          <main id="main" tabIndex={-1}>{children}</main>
+          <SiteFooter />
+        </ShopProvider>
         <Suspense fallback={null}><ScrollReveal /></Suspense>
       </body>
     </html>
