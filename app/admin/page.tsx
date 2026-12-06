@@ -32,8 +32,8 @@ export default async function AdminPage() {
 
       {!adminEnabled() ? (
         <div className="admin-note">
-          <p><strong>The admin page is turned off on the live site.</strong></p>
-          <p className="muted">It doesn&rsquo;t have sign-in yet, so for now it only works on your own computer.</p>
+          <p><strong>The admin page is turned off.</strong></p>
+          <p className="muted">Turn it on in lib/adminAccess.ts.</p>
         </div>
       ) : rows === null ? (
         <p className="admin-note" role="alert">Sorry, the list couldn&rsquo;t be loaded from Supabase. Please refresh in a moment.</p>
