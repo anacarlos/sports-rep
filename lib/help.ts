@@ -106,7 +106,7 @@ export const HELP: HelpTopic[] = [
   {
     id: "privacy", title: "Privacy and data", intro: "What we keep, and where.",
     items: [
-      { q: "What do you store about me?", a: "If you post a review: your name, rating, text and fit answer, which are public. If you subscribe to race-day notes: the first name, last name, email address and date, which are private and never shown on the site. No emails are sent, and the list may be cleared at any time. Both are kept in our database, hosted by Supabase. If you create an account: your name, email address and profile picture, kept by Clerk, our sign-in provider. Your bag and noted entries stay in your own browser." },
+      { q: "What do you store about me?", a: "If you post a review: your name, rating, text and fit answer, which are public. If you subscribe to race-day notes: the first name, last name, email address and date, which are private and never shown on the site. No emails are sent, and the list may be cleared at any time. Both are kept in our database, hosted by Supabase. If you create an account: your name, email address and profile picture, kept by Clerk, our sign-in provider, with a copy in your Podium profile in our database (Supabase). Your bag and noted entries stay in your own browser." },
       { q: "Do you use tracking cookies?", a: "No. The site doesn't use advertising or analytics cookies." },
       { q: "Where do the photos come from?", a: "Product and event photos are free photos from Unsplash, loaded from Unsplash and credited to each photographer." },
     ],

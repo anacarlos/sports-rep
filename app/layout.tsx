@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
+import { ProfileProvider } from "@/components/ProfileProvider";
 import { Inter, Inter_Tight } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -76,11 +77,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         <ClerkProvider signInUrl="/sign-in" signUpUrl="/sign-up" appearance={CLERK_LOOK}>
-          <ShopProvider>
-            <SiteHeader />
-            <main id="main" tabIndex={-1}>{children}</main>
-            <SiteFooter />
-          </ShopProvider>
+          <ProfileProvider>
+            <ShopProvider>
+              <SiteHeader />
+              <main id="main" tabIndex={-1}>{children}</main>
+              <SiteFooter />
+            </ShopProvider>
+          </ProfileProvider>
         </ClerkProvider>
         <Suspense fallback={null}><ScrollReveal /></Suspense>
       </body>

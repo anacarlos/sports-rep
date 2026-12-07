@@ -994,6 +994,22 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 .admin-row-actions { display: flex; gap: 6px; justify-content: flex-end; }
 .admin-delete { color: var(--error); }
 .admin-row-msg { grid-column: 1 / -1; margin: 0; }
+.admin-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: -8px 0 28px; }
+.admin-tabs a { padding: 10px 18px; border-radius: 999px; border: 1px solid rgb(var(--ink-rgb) / 0.14); font-size: 14px; font-weight: 500; }
+.admin-tabs a:hover { background: rgb(var(--ink-rgb) / 0.04); color: var(--ink); }
+.admin-tabs a[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.admin-intro { margin: 0; max-width: 640px; line-height: 1.55; }
+.profile-row { grid-template-columns: 1.2fr 1.4fr 120px 160px; }
+.profile-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.profile-avatar { width: 36px; height: 36px; flex: none; border-radius: 999px; object-fit: cover; background: var(--band); display: grid; place-items: center; font-size: 14px; font-weight: 500; }
+.profile-me { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--band); font-size: 12px; font-weight: 500; vertical-align: 2px; }
+.profile-role { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
+.profile-badge { padding: 4px 12px; border-radius: 999px; background: var(--band); font-size: 13px; font-weight: 500; }
+.profile-badge.is-admin { background: var(--ink); color: var(--bg); }
+.profile-form-title { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+.profile-form-email { margin: 4px 0 0; font-size: 14px; }
+.profile-form-actions { justify-content: flex-end; }
+.profile-hint { margin: 6px 0 0; font-size: 13px; }
 @media (max-width: 760px) {
   .admin-fields { grid-template-columns: 1fr; }
   .admin-row { grid-template-columns: 1fr 76px; }
@@ -1001,4 +1017,7 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
   .admin-email, .admin-row > .muted { grid-column: 1; font-size: 14px; }
   .admin-row-actions { grid-column: 2; grid-row: 1 / span 3; flex-direction: column; }
   .admin-search { max-width: none; }
+  .profile-row { grid-template-columns: 1fr; }
+  .profile-row > * { grid-column: 1; }
+  .profile-role { justify-content: flex-start; }
 }

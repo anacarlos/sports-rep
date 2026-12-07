@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
+import { AdminTabs } from "@/components/AdminTabs";
 import { SubscriberAdmin } from "@/components/SubscriberAdmin";
 import { checkAdmin } from "@/lib/adminAccess";
 import { listSubscribers, type Subscriber } from "@/lib/newsletter";
@@ -40,10 +41,13 @@ export default async function AdminPage() {
           <p className="muted">Your account doesn&rsquo;t have admin access. If you think it should, ask the site owner to add it.</p>
           <p><Link href="/" className="btn btn-ghost">Back to the home page</Link></p>
         </div>
-      ) : rows === null ? (
-        <p className="admin-note" role="alert">Sorry, the list couldn&rsquo;t be loaded from Supabase. Please refresh in a moment.</p>
       ) : (
-        <SubscriberAdmin rows={rows} />
+        <>
+          <AdminTabs />
+          {rows === null
+            ? <p className="admin-note" role="alert">Sorry, the list couldn&rsquo;t be loaded from Supabase. Please refresh in a moment.</p>
+            : <SubscriberAdmin rows={rows} />}
+        </>
       )}
     </section>
   );

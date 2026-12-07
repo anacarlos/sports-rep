@@ -1,7 +1,8 @@
 "use client";
 
-import { Show, SignOutButton, UserButton, useUser } from "@clerk/nextjs";
+import { Show, SignOutButton, UserButton } from "@clerk/nextjs";
 import { HeaderSearch } from "./HeaderSearch";
+import { useRole } from "./ProfileProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -62,8 +63,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { bagCount, openBag } = useShop();
   // Only shows the Admin links; the admin page and its actions check this again on the server.
-  const { user } = useUser();
-  const isAdmin = user?.publicMetadata?.role === "admin";
+  const isAdmin = useRole() === "admin";
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
