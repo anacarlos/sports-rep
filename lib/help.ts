@@ -81,6 +81,7 @@ export const HELP: HelpTopic[] = [
     id: "account", title: "Your account", intro: "Signing in and what's saved on your device.",
     items: [
       { q: "Can I create an account?", a: "Yes: create one with Google, GitHub or your email address. Accounts are run by Clerk, our sign-in provider, which keeps your name, email address and profile picture. Your bag and noted entries still stay on your device for now.", links: [["Create an account", "/sign-up"], ["Sign in", "/sign-in"]] },
+      { q: "How do I change my name or email, or sign out?", a: "Once you're signed in, click your profile picture in the top-right corner (or open the menu on a phone). Choose Account settings to change your first name, last name or email address, or Sign out to leave.", links: [["Account settings", "/account"]] },
       { q: "I forgot my password.", a: "If you signed up with Google or GitHub, there's no Podium password: use that account's own recovery. If you signed up with your email, choose Forgot password on the sign-in page." },
       { q: "What's saved on this device?", a: "Your bag and the event entries you've noted are kept in your browser's local storage, only on this device. Nothing about them is sent to us." },
       { q: "How do I clear what's saved?", a: "Remove items from your bag, or clear this site's data in your browser settings. That removes both your bag and your noted entries." },

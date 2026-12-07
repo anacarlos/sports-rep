@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { adminEnabled } from "@/lib/adminAccess";
+import { checkAdmin } from "@/lib/adminAccess";
 import {
   checkSubscriber, createSubscriber, deleteSubscriber, isSubscriberId, updateSubscriber,
   type SubscriberErrors, type SubscriberInput,
@@ -17,11 +17,11 @@ export type AdminState = {
   done?: number;
 };
 
-const OFF: AdminState = { status: "error", message: "The admin page is turned off here." };
+const OFF: AdminState = { status: "error", message: "Only admins can change subscribers." };
 
 /** Adds a subscriber, or edits one when the form has an id. */
 export async function saveSubscriber(_prev: AdminState, formData: FormData): Promise<AdminState> {
-  if (!adminEnabled()) return OFF;
+  if ((await checkAdmin()) !== "admin") return OFF;
   const id = String(formData.get("id") ?? "");
   if (id && !isSubscriberId(id)) return { status: "error", message: "This subscriber couldn't be found." };
 
@@ -49,7 +49,7 @@ export async function saveSubscriber(_prev: AdminState, formData: FormData): Pro
 }
 
 export async function removeSubscriber(_prev: AdminState, formData: FormData): Promise<AdminState> {
-  if (!adminEnabled()) return OFF;
+  if ((await checkAdmin()) !== "admin") return OFF;
   const id = String(formData.get("id") ?? "");
   if (!isSubscriberId(id)) return { status: "error", message: "This subscriber couldn't be found." };
   try {

@@ -1,7 +1,17 @@
 // Clerk reads the sign-in session on each request, so pages and server code can tell who's signed in.
-import { clerkMiddleware } from "@clerk/nextjs/server";
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-export default clerkMiddleware();
+// Pages that need a signed-in user. Anyone else is sent to /sign-in first.
+// (The admin page also checks that the user is an admin: see lib/adminAccess.ts.)
+const needsSignIn = createRouteMatcher(["/admin(.*)", "/account(.*)"]);
+
+export default clerkMiddleware(
+  async (auth, req) => {
+    if (needsSignIn(req)) await auth.protect();
+  },
+  // Use Podium's own sign-in pages, not Clerk's hosted ones.
+  { signInUrl: "/sign-in", signUpUrl: "/sign-up" },
+);
 
 export const config = {
   matcher: [

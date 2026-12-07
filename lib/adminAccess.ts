@@ -1,6 +1,12 @@
-// Who can use /admin. There's no sign-in yet, so for now ANYONE who opens /admin, on your
-// computer or the live site, can see, edit and delete subscribers.
-// When sign-in is added, replace this with a real check (and keep it in the admin actions too).
-export function adminEnabled() {
-  return true;
+import { currentUser } from "@clerk/nextjs/server";
+
+// Who can use /admin: only signed-in users whose Clerk "public metadata" says {"role": "admin"}.
+// To make someone an admin: Clerk dashboard → Users → pick the user → Metadata → Public → {"role": "admin"}.
+// The page and every admin action check this, so a non-admin can't read or change subscribers.
+export type AdminCheck = "admin" | "signed-out" | "not-admin";
+
+export async function checkAdmin(): Promise<AdminCheck> {
+  const user = await currentUser();
+  if (!user) return "signed-out";
+  return user.publicMetadata?.role === "admin" ? "admin" : "not-admin";
 }

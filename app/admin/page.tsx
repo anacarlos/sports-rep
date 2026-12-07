@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { SubscriberAdmin } from "@/components/SubscriberAdmin";
-import { adminEnabled } from "@/lib/adminAccess";
+import { checkAdmin } from "@/lib/adminAccess";
 import { listSubscribers, type Subscriber } from "@/lib/newsletter";
 
 export const metadata: Metadata = {
@@ -12,8 +13,11 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   await connection(); // Always load the latest list, never a saved copy.
 
+  // Signed-out visitors never get here: proxy.ts sends them to /sign-in first.
+  const access = await checkAdmin();
+
   let rows: Subscriber[] | null = null;
-  if (adminEnabled()) {
+  if (access === "admin") {
     try {
       rows = await listSubscribers();
     } catch (err) {
@@ -30,10 +34,11 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      {!adminEnabled() ? (
+      {access !== "admin" ? (
         <div className="admin-note">
-          <p><strong>The admin page is turned off.</strong></p>
-          <p className="muted">Turn it on in lib/adminAccess.ts.</p>
+          <p><strong>This page is for Podium admins only.</strong></p>
+          <p className="muted">Your account doesn&rsquo;t have admin access. If you think it should, ask the site owner to add it.</p>
+          <p><Link href="/" className="btn btn-ghost">Back to the home page</Link></p>
         </div>
       ) : rows === null ? (
         <p className="admin-note" role="alert">Sorry, the list couldn&rsquo;t be loaded from Supabase. Please refresh in a moment.</p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Show, UserButton } from "@clerk/nextjs";
+import { Show, SignOutButton, UserButton, useUser } from "@clerk/nextjs";
 import { HeaderSearch } from "./HeaderSearch";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
@@ -41,6 +41,10 @@ const UserIcon = () => (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
 );
 
+const AdminIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /></svg>
+);
+
 export function SearchIcon({ size = 16 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
@@ -57,6 +61,9 @@ const Chevron = () => (
 export function SiteHeader() {
   const pathname = usePathname();
   const { bagCount, openBag } = useShop();
+  // Only shows the Admin links; the admin page and its actions check this again on the server.
+  const { user } = useUser();
+  const isAdmin = user?.publicMetadata?.role === "admin";
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -97,10 +104,20 @@ export function SiteHeader() {
           <HeaderSearch />
           <Link href="/search" className="icon-circle search-link" aria-label="Search"><SearchIcon /></Link>
           <Show when="signed-out">
-            <Link href="/sign-in" className="icon-circle account-btn" aria-label="Sign in or create an account" aria-current={active("/sign-in") || active("/sign-up") ? "page" : undefined}><UserIcon /></Link>
+            <Link href="/sign-in" className="account-btn signin-btn" aria-current={active("/sign-in") || active("/sign-up") ? "page" : undefined}><UserIcon />Sign in</Link>
           </Show>
           <Show when="signed-in">
-            <span className="user-btn"><UserButton /></span>
+            {/* Clerk's account menu: Account settings, Admin (admins only) and Sign out. */}
+            <span className="user-btn">
+              <UserButton>
+                <UserButton.MenuItems>
+                  <UserButton.Link label="Account settings" labelIcon={<UserIcon />} href="/account" />
+                  {isAdmin && <UserButton.Link label="Admin" labelIcon={<AdminIcon />} href="/admin" />}
+                  <UserButton.Action label="manageAccount" />
+                  <UserButton.Action label="signOut" />
+                </UserButton.MenuItems>
+              </UserButton>
+            </span>
           </Show>
           <button type="button" className="bag-btn" onClick={openBag} aria-label={`Bag, ${bagCount} item${bagCount === 1 ? "" : "s"}`}>
             Bag<span className="bag-count" aria-hidden="true">{bagCount}</span>
@@ -122,7 +139,13 @@ export function SiteHeader() {
               <Link key={n.href} href={n.href} aria-current={(n.href === "/" ? pathname === "/" : active(n.href)) ? "page" : undefined}>{n.label}</Link>
             ))}
             <MobileGuides pathname={pathname} onNavigate={() => setMenuOpen(false)} />
-            {[...NAV_AFTER, { href: "/locations", label: "Locations" }, { href: "/volunteer", label: "Volunteer" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }, { href: "/sign-in", label: "Sign in" }].map(navLink)}
+            {[...NAV_AFTER, { href: "/locations", label: "Locations" }, { href: "/volunteer", label: "Volunteer" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }].map(navLink)}
+            <Show when="signed-out">{navLink({ href: "/sign-in", label: "Sign in" })}</Show>
+            <Show when="signed-in">
+              {navLink({ href: "/account", label: "Account settings" })}
+              {isAdmin && navLink({ href: "/admin", label: "Admin" })}
+              <SignOutButton><button type="button" className="menu-signout">Sign out</button></SignOutButton>
+            </Show>
           </nav>
           <p>{SITE.tagline}</p>
         </div>
