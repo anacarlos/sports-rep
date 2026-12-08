@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { saveProfile, type ProfileState } from "@/app/admin/users/actions";
 import type { Profile, Role } from "@/lib/profiles";
@@ -13,7 +14,7 @@ const fullName = (p: Profile) => [p.first_name, p.last_name].filter(Boolean).joi
 export function ProfileAdmin({ rows, meId }: { rows: Profile[]; meId: string }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const shown = q ? rows.filter((r) => `${fullName(r)} ${r.email ?? ""} ${r.role}`.toLowerCase().includes(q)) : rows;
+  const shown = q ? rows.filter((r) => `${fullName(r)} ${r.email ?? ""} ${r.username ?? ""} ${r.role}`.toLowerCase().includes(q)) : rows;
   const admins = rows.filter((r) => r.role === "admin").length;
 
   return (
@@ -26,8 +27,8 @@ export function ProfileAdmin({ rows, meId }: { rows: Profile[]; meId: string }) 
         <p className="admin-count" aria-live="polite">
           {q ? `${shown.length} of ${rows.length}` : rows.length} {rows.length === 1 ? "profile" : "profiles"} · {admins} {admins === 1 ? "admin" : "admins"}
         </p>
-        <label htmlFor="profile-search" className="sr-only">Search by name, email or role</label>
-        <input id="profile-search" type="search" className="field-input admin-search" placeholder="Search by name, email or role" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <label htmlFor="profile-search" className="sr-only">Search by name, username, email or role</label>
+        <input id="profile-search" type="search" className="field-input admin-search" placeholder="Search by name, username, email or role" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
 
       {shown.length === 0 ? (
@@ -106,7 +107,10 @@ function ProfileRow({ row, isMe, isOnlyAdmin }: { row: Profile; isMe: boolean; i
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={row.avatar_url} alt="" width={36} height={36} className="profile-avatar" />
           : <span className="profile-avatar" aria-hidden="true">{name.charAt(0)}</span>}
-        <span className="admin-name">{name}{isMe && <span className="profile-me">You</span>}</span>
+        <span className="profile-names">
+          <span className="admin-name">{name}{isMe && <span className="profile-me">You</span>}</span>
+          {row.username && <Link href={`/u/${row.username}`} className="muted profile-username">@{row.username}{!row.is_public && " · private"}</Link>}
+        </span>
       </span>
       <span className="admin-email">{row.email ?? "No email"}</span>
       <span className="muted">{joined.format(new Date(row.created_at))}</span>

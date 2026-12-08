@@ -2,7 +2,7 @@
 
 import { Show, SignOutButton, UserButton } from "@clerk/nextjs";
 import { HeaderSearch } from "./HeaderSearch";
-import { useRole } from "./ProfileProvider";
+import { useRole, useUsername } from "./ProfileProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -42,6 +42,10 @@ const UserIcon = () => (
   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
 );
 
+const ProfileIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="11" r="2.5" /><path d="M5.5 17c.8-1.8 2-2.7 3.5-2.7s2.7.9 3.5 2.7M15 10h3M15 13.5h3" /></svg>
+);
+
 const AdminIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /></svg>
 );
@@ -64,6 +68,7 @@ export function SiteHeader() {
   const { bagCount, openBag } = useShop();
   // Only shows the Admin links; the admin page and its actions check this again on the server.
   const isAdmin = useRole() === "admin";
+  const username = useUsername();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -111,6 +116,7 @@ export function SiteHeader() {
             <span className="user-btn">
               <UserButton>
                 <UserButton.MenuItems>
+                  {username && <UserButton.Link label="My profile" labelIcon={<ProfileIcon />} href={`/u/${username}`} />}
                   <UserButton.Link label="Account settings" labelIcon={<UserIcon />} href="/account" />
                   {isAdmin && <UserButton.Link label="Admin" labelIcon={<AdminIcon />} href="/admin" />}
                   <UserButton.Action label="manageAccount" />
@@ -142,6 +148,7 @@ export function SiteHeader() {
             {[...NAV_AFTER, { href: "/locations", label: "Locations" }, { href: "/volunteer", label: "Volunteer" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }].map(navLink)}
             <Show when="signed-out">{navLink({ href: "/sign-in", label: "Sign in" })}</Show>
             <Show when="signed-in">
+              {username && navLink({ href: `/u/${username}`, label: "My profile" })}
               {navLink({ href: "/account", label: "Account settings" })}
               {isAdmin && navLink({ href: "/admin", label: "Admin" })}
               <SignOutButton><button type="button" className="menu-signout">Sign out</button></SignOutButton>

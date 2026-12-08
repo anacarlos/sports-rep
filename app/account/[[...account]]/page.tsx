@@ -1,20 +1,39 @@
 import type { Metadata } from "next";
 import { UserProfile } from "@clerk/nextjs";
+import { PublicProfileForm } from "@/components/PublicProfileForm";
+import { myProfile } from "@/lib/profiles";
 
 export const metadata: Metadata = {
   title: "Account settings",
-  description: "Change your name, email address and sign-in options.",
+  description: "Edit your public profile, name, email address, picture and sign-in options.",
   robots: { index: false },
 };
 
-// Clerk's account box: name, email addresses, connected Google/GitHub accounts and security.
 // Signed-out visitors are sent to /sign-in first (see proxy.ts).
-export default function AccountPage() {
+export default async function AccountPage() {
+  const me = await myProfile().catch((err) => { console.error("Account: loading the profile failed:", err); return null; });
+
   return (
     <section className="wrap page-top account-page">
       <p className="eyebrow">Your account</p>
       <h1 className="display account-title">Account settings</h1>
-      <p className="muted account-intro">Change your first and last name, your email address, or how you sign in.</p>
+      <p className="muted account-intro">Edit your public profile below. Further down, change your name, email address, profile picture or how you sign in.</p>
+
+      <div id="public-profile" className="account-section">
+        {me ? (
+          <PublicProfileForm
+            initial={{
+              username: me.username ?? "", bio: me.bio ?? "", location: me.location ?? "", sports: me.sports ?? [],
+              website: me.website ?? "", instagram: me.instagram ?? "", tiktok: me.tiktok ?? "", x: me.x ?? "", youtube: me.youtube ?? "", strava: me.strava ?? "", is_public: me.is_public,
+            }}
+          />
+        ) : (
+          <p className="admin-note" role="alert">Sorry, your profile couldn&rsquo;t be loaded. Please refresh in a moment.</p>
+        )}
+      </div>
+
+      <h2 className="account-subtitle">Name, email, picture and sign-in</h2>
+      <p className="muted account-intro">Click <strong>Update profile</strong> to change your name or upload your own profile picture instead of the one from Google.</p>
       <div className="account-box">
         <UserProfile />
       </div>
