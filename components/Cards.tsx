@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { eventDate, fillPct, money, type Product, type SportsEvent } from "@/lib/catalog";
+import { FavoriteButton } from "./FavoriteButton";
 import { Media } from "./Media";
 import { Stars } from "./Stars";
 
@@ -10,6 +11,7 @@ export function ProductCard({ product, rating, as: H = "h3" }: { product: Produc
     <article className="card">
       <Media tone={product.tone} photo={product.photo} credit className="portrait" sizes="(max-width: 600px) 100vw, (max-width: 1100px) 50vw, 300px">
         <span className="media-tag">{product.category}</span>
+        <FavoriteButton slug={product.slug} name={product.name} />
       </Media>
       <div className="card-row">
         <H className="card-title"><Link href={`/products/${product.slug}`}>{product.name}</Link></H>

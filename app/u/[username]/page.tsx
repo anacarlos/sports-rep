@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
+import { KitCard } from "@/components/KitCard";
 import { ShareProfileButton } from "@/components/ShareProfileButton";
 import { SocialIcon, type SocialKind } from "@/components/SocialIcon";
 import { instagramUrl, stravaUrl, tiktokUrl, xUrl, youtubeUrl } from "@/lib/profileFields";
+import type { Kit } from "@/lib/kitFields";
+import { listKits } from "@/lib/kits";
 import { getPublicProfile, myProfile, type PublicProfile } from "@/lib/profiles";
 
 type Props = { params: Promise<{ username: string }> };
@@ -38,6 +41,8 @@ export default async function PublicProfilePage({ params }: Props) {
   if (!data) notFound();
   const { profile: p, isOwner, isPrivate } = data;
   const name = fullName(p);
+  // Kits only show when the person has made some.
+  const kits: Kit[] = await listKits(p.id).catch((err) => { console.error("Profile: loading kits failed:", err); return []; });
 
   // rel: these are links people added themselves, so search engines shouldn't treat them as Podium's.
   const rel = "noopener noreferrer nofollow ugc";
@@ -106,6 +111,20 @@ export default async function PublicProfilePage({ params }: Props) {
           </div>
         )}
       </div>
+
+      {kits.length > 0 ? (
+        <div className="pp-kits">
+          <div className="pp-kits-head">
+            <h2 className="pp-kits-title">{isOwner ? "My kits" : `${p.first_name || name}'s kits`}</h2>
+            {isOwner && <Link href="/kits" className="btn btn-sm">Manage kits</Link>}
+          </div>
+          <div className="kit-list">{kits.map((k) => <KitCard key={k.id} kit={k} />)}</div>
+        </div>
+      ) : isOwner && (
+        <p className="muted pp-kits-empty">
+          Put together the pieces you&rsquo;d wear for an event and they&rsquo;ll show here. <Link href="/kits" className="pp-inline-link">Make a kit</Link>
+        </p>
+      )}
     </section>
   );
 }

@@ -2,7 +2,8 @@
 
 import { Show, SignOutButton, UserButton } from "@clerk/nextjs";
 import { HeaderSearch } from "./HeaderSearch";
-import { useRole, useUsername } from "./ProfileProvider";
+import { HeartIcon } from "./FavoriteButton";
+import { useFavorites, useRole, useUsername } from "./ProfileProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -46,6 +47,10 @@ const ProfileIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="11" r="2.5" /><path d="M5.5 17c.8-1.8 2-2.7 3.5-2.7s2.7.9 3.5 2.7M15 10h3M15 13.5h3" /></svg>
 );
 
+const KitIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z" /></svg>
+);
+
 const AdminIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /></svg>
 );
@@ -69,6 +74,7 @@ export function SiteHeader() {
   // Only shows the Admin links; the admin page and its actions check this again on the server.
   const isAdmin = useRole() === "admin";
   const username = useUsername();
+  const favCount = useFavorites().favorites?.length ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -112,11 +118,17 @@ export function SiteHeader() {
             <Link href="/sign-in" className="account-btn signin-btn" aria-current={active("/sign-in") || active("/sign-up") ? "page" : undefined}><UserIcon />Sign in</Link>
           </Show>
           <Show when="signed-in">
+            <Link href="/favorites" className="icon-circle fav-link" aria-current={active("/favorites") ? "page" : undefined} aria-label={`My favourites, ${favCount} saved`}>
+              <HeartIcon size={17} />
+              {favCount > 0 && <span className="fav-count" aria-hidden="true">{favCount > 99 ? "99+" : favCount}</span>}
+            </Link>
             {/* Clerk's account menu: Account settings, Admin (admins only) and Sign out. */}
             <span className="user-btn">
               <UserButton>
                 <UserButton.MenuItems>
                   {username && <UserButton.Link label="My profile" labelIcon={<ProfileIcon />} href={`/u/${username}`} />}
+                  <UserButton.Link label={favCount ? `Favorites (${favCount})` : "Favorites"} labelIcon={<HeartIcon size={15} />} href="/favorites" />
+                  <UserButton.Link label="My kits" labelIcon={<KitIcon />} href="/kits" />
                   <UserButton.Link label="Account settings" labelIcon={<UserIcon />} href="/account" />
                   {isAdmin && <UserButton.Link label="Admin" labelIcon={<AdminIcon />} href="/admin" />}
                   <UserButton.Action label="manageAccount" />
@@ -149,6 +161,11 @@ export function SiteHeader() {
             <Show when="signed-out">{navLink({ href: "/sign-in", label: "Sign in" })}</Show>
             <Show when="signed-in">
               {username && navLink({ href: `/u/${username}`, label: "My profile" })}
+              <Link href="/favorites" className="menu-fav" aria-current={active("/favorites") ? "page" : undefined}>
+                <HeartIcon size={20} /> Favorites
+                {favCount > 0 && <span className="fav-count">{favCount}</span>}
+              </Link>
+              {navLink({ href: "/kits", label: "My kits" })}
               {navLink({ href: "/account", label: "Account settings" })}
               {isAdmin && navLink({ href: "/admin", label: "Admin" })}
               <SignOutButton><button type="button" className="menu-signout">Sign out</button></SignOutButton>

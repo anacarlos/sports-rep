@@ -3,7 +3,7 @@ import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
 // Pages that need a signed-in user. Anyone else is sent to /sign-in first.
 // (The admin page also checks that the user is an admin: see lib/adminAccess.ts.)
-const needsSignIn = createRouteMatcher(["/admin(.*)", "/account(.*)"]);
+const needsSignIn = createRouteMatcher(["/admin(.*)", "/account(.*)", "/kits(.*)", "/favorites(.*)"]);
 
 export default clerkMiddleware(
   async (auth, req) => {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventCard } from "@/components/Cards";
 import { JsonLd } from "@/components/JsonLd";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { Media } from "@/components/Media";
 import { ProductPurchase } from "@/components/ProductPurchase";
 import { Reviews } from "@/components/Reviews";
@@ -88,6 +89,10 @@ export default async function ProductPage({ params }: { params: Params }) {
               <p className="desc">{p.description}</p>
             </div>
             <ProductPurchase slug={p.slug} name={p.name} price={p.price} colours={p.colours} sizing={info && { chart: info.chart, fit: info.fit }} />
+            <div className="pdp-save">
+              <FavoriteButton slug={p.slug} name={p.name} variant="page" />
+              <Link href={`/kits?add=${p.slug}`} className="kit-add-link">+ Add to one of your kits</Link>
+            </div>
             <ul className="features">
               {p.features.map((f) => <li key={f}>{f}</li>)}
               <li className="plain">Delivery and returns are confirmed at checkout.</li>
