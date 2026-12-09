@@ -75,7 +75,7 @@ export default function LocationsPage() {
         <ol className="loc-list">
           {locations.map((l) => (
             <li key={l.slug} id={l.slug} className="loc-card" data-reveal="">
-              {l.events[0] && <Media tone={l.events[0].tone} photo={l.events[0].photo} decorative className="loc-photo" sizes="(max-width: 900px) 100vw, 640px" />}
+              {l.events[0] && <Media tone={l.events[0].tone} photo={l.events[0].photo} decorative ratio={16 / 7} className="loc-photo" sizes="(max-width: 900px) 100vw, 640px" />}
               <div className="loc-body">
                 <div>
                   <p className="eyebrow" style={{ marginBottom: 8 }}>{l.region}</p>

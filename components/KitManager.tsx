@@ -123,7 +123,7 @@ function KitForm({ kit, preselect, onDone, onClose }: { kit?: Kit; preselect?: s
               <li key={p.slug}>
                 <label className={`kit-pick${on ? " is-on" : ""}`}>
                   <input type="checkbox" name="products" value={p.slug} checked={on} onChange={() => toggle(p.slug)} disabled={!on && picked.length >= KIT_MAX_PIECES} />
-                  <Media tone={p.tone} photo={p.photo} sizes="160px" className="kit-pick-img" decorative />
+                  <Media tone={p.tone} photo={p.photo} sizes="160px" ratio={4 / 5} className="kit-pick-img" decorative />
                   <span className="kit-piece-name">{p.name}</span>
                   <span className="muted kit-piece-meta">{p.category} · {money(p.price)}</span>
                   <span className="kit-pick-tick" aria-hidden="true">{on ? "✓" : "+"}</span>

@@ -66,7 +66,7 @@ function PlanCard({ plan: p }: { plan: Plan }) {
               {kit.map((k) => (
                 <li key={k.slug}>
                   <Link href={`/products/${k.slug}`}>
-                    <Media tone={k.tone} photo={k.photo} decorative sizes="48px" />
+                    <Media tone={k.tone} photo={k.photo} decorative ratio={1} sizes="48px" />
                     <span>{k.name}</span>
                   </Link>
                 </li>

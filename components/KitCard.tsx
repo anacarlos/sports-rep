@@ -27,7 +27,7 @@ export function KitCard({ kit, children }: { kit: Kit; children?: React.ReactNod
         {pieces.map((p) => (
           <li key={p.slug}>
             <Link href={`/products/${p.slug}`} className="kit-piece">
-              <Media tone={p.tone} photo={p.photo} sizes="120px" className="kit-thumb" decorative />
+              <Media tone={p.tone} photo={p.photo} sizes="120px" ratio={4 / 5} className="kit-thumb" decorative />
               <span className="kit-piece-name">{p.name}</span>
               <span className="muted kit-piece-meta">{p.category} · {money(p.price)}</span>
             </Link>

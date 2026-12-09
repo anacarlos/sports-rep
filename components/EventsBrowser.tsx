@@ -42,7 +42,7 @@ export function EventsBrowser() {
         </div>
       ) : (
         <div className="grid-events">
-          {list.map((e) => <EventCard key={e.slug} event={e} as="h2" />)}
+          {list.map((e, i) => <EventCard key={e.slug} event={e} as="h2" priority={i < 2} />)}
         </div>
       )}
     </>

@@ -75,7 +75,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         </nav>
         <div className="detail">
           <div className="gallery">
-            <Media tone={p.tone} photo={p.photo} credit className="main" sizes="(max-width: 860px) 100vw, 600px" priority />
+            <Media tone={p.tone} photo={p.photo} credit className="main" ratio={4 / 5} sizes="(max-width: 860px) 100vw, 600px" priority />
             {/* One photo per piece for now. Add a thumbnail row here once pieces have more than one photo. */}
           </div>
           <div className="buy">

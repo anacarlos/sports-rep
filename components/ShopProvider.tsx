@@ -115,7 +115,7 @@ function BagDrawer({ onClose }: { onClose: () => void }) {
                 if (!p) return null;
                 return (
                   <li key={x.id} className="bag-item">
-                    <Media tone={p.tone} photo={p.photo} decorative sizes="64px" />
+                    <Media tone={p.tone} photo={p.photo} decorative ratio={1} sizes="64px" />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontWeight: 500, fontSize: 15 }}>{p.name}</div>
                       <div className="muted" style={{ fontSize: 13 }}>{x.colour} · {x.size} · Qty {x.qty}</div>

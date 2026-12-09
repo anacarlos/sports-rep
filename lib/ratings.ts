@@ -15,4 +15,3 @@ export async function getRatings(type: TargetType) {
   return ratingsFrom(await getAllFeedback(), type);
 }
 
-export const NO_RATING = { average: 0, count: 0 };

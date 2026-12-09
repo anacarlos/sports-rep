@@ -39,7 +39,7 @@ export default async function FavoritesPage() {
         </div>
       ) : (
         <div className="grid-products fav-grid">
-          {items.map((p, i) => <ProductCard key={p.slug} product={p} rating={ratings[i]} as="h2" />)}
+          {items.map((p, i) => <ProductCard key={p.slug} product={p} rating={ratings[i]} as="h2" priority={i < 2} />)}
         </div>
       )}
     </section>

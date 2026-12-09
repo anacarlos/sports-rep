@@ -105,7 +105,7 @@ function ProfileRow({ row, isMe, isOnlyAdmin }: { row: Profile; isMe: boolean; i
       <span className="profile-who">
         {row.avatar_url
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={row.avatar_url} alt="" width={36} height={36} className="profile-avatar" />
+          ? <img src={row.avatar_url} alt="" width={36} height={36} loading="lazy" decoding="async" className="profile-avatar" />
           : <span className="profile-avatar" aria-hidden="true">{name.charAt(0)}</span>}
         <span className="profile-names">
           <span className="admin-name">{name}{isMe && <span className="profile-me">You</span>}</span>

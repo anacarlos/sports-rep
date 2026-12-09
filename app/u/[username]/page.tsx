@@ -78,7 +78,7 @@ export default async function PublicProfilePage({ params }: Props) {
         <div className="pp-head">
           {p.avatar_url
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={p.avatar_url} alt="" width={112} height={112} className="pp-avatar" />
+            ? <img src={p.avatar_url} alt="" width={112} height={112} decoding="async" className="pp-avatar" />
             : <span className="pp-avatar" aria-hidden="true">{name.charAt(0)}</span>}
           <div className="pp-id">
             <h1 className="display pp-name">{name}</h1>

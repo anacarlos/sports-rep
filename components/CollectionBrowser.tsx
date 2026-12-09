@@ -56,7 +56,7 @@ export function CollectionBrowser({ ratings }: { ratings: RatingMap }) {
         </div>
       ) : (
         <div className="grid-products">
-          {list.map((p) => <ProductCard key={p.slug} product={p} rating={ratings[p.slug]} as="h2" />)}
+          {list.map((p, i) => <ProductCard key={p.slug} product={p} rating={ratings[p.slug]} as="h2" priority={i < 2} />)}
         </div>
       )}
     </>

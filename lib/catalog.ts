@@ -219,7 +219,19 @@ for (const p of products) p.photo = PHOTOS[p.slug];
 for (const e of events) e.photo = PHOTOS[e.slug];
 
 const UTM = "utm_source=podium&utm_medium=referral";
-export const photoUrl = (p: Photo, w: number) => `https://images.unsplash.com/photo-${p.id}?auto=format&fit=crop&w=${w}&q=72`;
+/**
+ * A resized photo from Unsplash's CDN (AVIF or WebP when the browser supports them).
+ * With `ratio` (width / height) the photo is cropped to that shape, around `focus` ("50% 20%") when given.
+ */
+export function photoUrl(p: Photo, w: number, ratio?: number, focus?: string) {
+  let url = `https://images.unsplash.com/photo-${p.id}?auto=format&fit=crop&w=${w}&q=72`;
+  if (ratio) {
+    url += `&h=${Math.round(w / ratio)}`;
+    const [x, y] = (focus ?? "").split(/\s+/).map((v) => parseFloat(v) / 100);
+    if (Number.isFinite(x) && Number.isFinite(y)) url += `&crop=focalpoint&fp-x=${x}&fp-y=${y}`;
+  }
+  return url;
+}
 export const photoCredit = (p: Photo) => ({
   author: p.author,
   profile: `https://unsplash.com/@${p.username}?${UTM}`,
@@ -244,7 +256,6 @@ export function eventDate(e: SportsEvent) {
     long: d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
   };
 }
-export const startTime = (e: SportsEvent) => SCHEDULES[e.sport].find(([, l]) => /start/i.test(l))?.[0] ?? SCHEDULES[e.sport][0][0];
 export const fillPct = (e: SportsEvent, extra = 0) => Math.round((Math.min(e.capacity, e.sold + extra) / e.capacity) * 100);
 export const unitsSold = (p: Product) => p.monthlyUnits.reduce((a, b) => a + b, 0);
 
@@ -255,8 +266,6 @@ export function matches(haystack: string[], query: string) {
   const text = norm(haystack.join(" "));
   return terms.every((t) => text.includes(t));
 }
-
-export type ProductSort = "featured" | "price-asc" | "price-desc" | "rating";
 
 /** Filter + sort products. `ratings` (slug → average) is needed for "rating" sort. */
 export function filterProducts(opts: { q?: string; category?: string; sort?: string }, ratings: Record<string, number> = {}) {
