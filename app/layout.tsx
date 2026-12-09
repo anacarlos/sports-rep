@@ -10,6 +10,7 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { ShopProvider } from "@/components/ShopProvider";
 import { SITE } from "@/lib/catalog";
 import "./globals.css";
+import { clampText } from "@/lib/seo";
 
 // Light, airy display face for headings; Inter for body copy.
 const display = Inter_Tight({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-display-face", display: "swap" });
@@ -18,10 +19,11 @@ const body = Inter({ subsets: ["latin"], variable: "--font-body-face", display: 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: `${SITE.name}: Considered Sportswear & Curated Events`, template: `%s | ${SITE.name}` },
-  description: SITE.description,
+  description: clampText(SITE.description),
   applicationName: SITE.name,
   keywords: ["sportswear", "running clothing", "trail running", "tennis clothing", "half marathon", "sports events UK", "open water swim", "sportive"],
-  openGraph: { type: "website", siteName: SITE.name, locale: "en_GB", url: "/" },
+  // No url here: every page would inherit the home page's address. Pages set their own (see lib/seo.ts).
+  openGraph: { type: "website", siteName: SITE.name, locale: "en_GB" },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };
@@ -68,7 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             "@type": "Organization",
             name: SITE.name,
             url: SITE.url,
-            description: SITE.description,
+            description: clampText(SITE.description),
             potentialAction: {
               "@type": "SearchAction",
               target: `${SITE.url}/search?q={search_term_string}`,

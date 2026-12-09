@@ -6,12 +6,9 @@ import { getProduct } from "@/lib/catalog";
 import type { Kit } from "@/lib/kitFields";
 import { listKits } from "@/lib/kits";
 import { myProfile } from "@/lib/profiles";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "My kits",
-  description: "Put together your Podium pieces for an event and show them on your profile.",
-  robots: { index: false },
-};
+export const metadata: Metadata = pageMeta({ title: "My Kits", index: false, description: "Put together your Podium pieces for an event or for training, and show your kits on your public profile." });
 
 // Signed-out visitors are sent to /sign-in first (see proxy.ts).
 export default async function KitsPage({ searchParams }: { searchParams: Promise<{ add?: string }> }) {

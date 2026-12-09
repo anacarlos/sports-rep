@@ -4,12 +4,9 @@ import { Media } from "@/components/Media";
 import { VolunteerForm } from "@/components/VolunteerForm";
 import { eventDate, filterEvents, getEvent } from "@/lib/catalog";
 import { PERKS, ROLES, STEPS } from "@/lib/volunteer";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Volunteer",
-  description: "Help at a Podium event: marshal a course, run a water station or hand out medals at the finish. Roles, what you get and how to sign up.",
-  alternates: { canonical: "/volunteer" },
-};
+export const metadata: Metadata = pageMeta({ title: "Volunteer at UK Running & Sports Events", path: "/volunteer", description: "Volunteer at a Podium event: marshal a course, run a water station or hand out medals at the finish. See the roles, what you get and how to sign up." });
 
 export default function VolunteerPage() {
   const upcoming = filterEvents({});

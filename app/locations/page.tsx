@@ -4,6 +4,7 @@ import { Media } from "@/components/Media";
 import { eventDate, money } from "@/lib/catalog";
 import { locations, mapPoint } from "@/lib/locations";
 import { SHETLAND_BOX, UK_REGIONS, UK_VIEW } from "@/lib/ukMap";
+import { pageMeta } from "@/lib/seo";
 
 /** Region labels moved off the region's centre (map units), or null to leave a label out. */
 const REGION_LABEL: Record<string, [number, number] | null> = {
@@ -17,11 +18,7 @@ const REGION_NAME: Record<string, string> = {
   TLE: "Yorkshire & Humber",
 };
 
-export const metadata: Metadata = {
-  title: "Locations",
-  description: "Where Podium events happen: Brighton, Keswick, London, Bristol, Bath and Manchester. Venues, dates and how to get there.",
-  alternates: { canonical: "/locations" },
-};
+export const metadata: Metadata = pageMeta({ title: "Event Locations: Brighton, London, Bath & More", path: "/locations", description: "Where Podium events happen: Brighton, Keswick, London, Bristol, Bath and Manchester. Venues, event dates, maps and how to get there." });
 
 export default function LocationsPage() {
   const eventCount = locations.reduce((n, l) => n + l.events.length, 0);

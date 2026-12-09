@@ -47,8 +47,21 @@ export const SITE = {
   tagline: "Considered sportswear and curated events.",
   description:
     "Considered sportswear and curated events, made for the way you actually move. Shop pieces for running, training, court and water, enter small-field races and read honest reviews.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url: siteUrl(),
 };
+
+/**
+ * The site's public address, used for canonical links, the sitemap and link previews.
+ * NEXT_PUBLIC_SITE_URL wins if set (for example a custom domain). On Vercel, every deploy, previews
+ * included, uses the production address, which Vercel provides by itself. Locally it's localhost.
+ */
+function siteUrl() {
+  const set = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (set) return set.replace(/\/+$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercel) return `https://${vercel}`;
+  return "http://localhost:3000";
+}
 
 export const COLOURS = {
   Sand: "#D8C5AC", Olive: "#8B8524", Ink: "#15170F", Blush: "#E8B6A2", Umber: "#4F2C22",

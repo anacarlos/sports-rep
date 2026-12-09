@@ -9,6 +9,7 @@ import { instagramUrl, stravaUrl, tiktokUrl, xUrl, youtubeUrl } from "@/lib/prof
 import type { Kit } from "@/lib/kitFields";
 import { listKits } from "@/lib/kits";
 import { getPublicProfile, myProfile, type PublicProfile } from "@/lib/profiles";
+import { fitDescription, pageMeta } from "@/lib/seo";
 
 type Props = { params: Promise<{ username: string }> };
 
@@ -18,7 +19,8 @@ const fullName = (p: PublicProfile) => [p.first_name, p.last_name].filter(Boolea
 /** The public profile, or the owner's own private one (only they can see it). */
 async function load(username: string): Promise<{ profile: PublicProfile; isOwner: boolean; isPrivate: boolean } | null> {
   const name = decodeURIComponent(username).toLowerCase();
-  const [pub, { userId }] = await Promise.all([getPublicProfile(name).catch(() => null), auth()]);
+  // Search engines skip Clerk (see proxy.ts), so auth() can't read a session for them: treat them as signed out.
+  const [pub, userId] = await Promise.all([getPublicProfile(name).catch(() => null), auth().then((a) => a.userId, () => null)]);
   if (pub) return { profile: pub, isOwner: !!userId && userId === pub.id, isPrivate: false };
   if (!userId) return null;
   const me = await myProfile().catch(() => null);
@@ -27,11 +29,20 @@ async function load(username: string): Promise<{ profile: PublicProfile; isOwner
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load((await params).username);
-  if (!data) return { title: "Profile not found", robots: { index: false } };
+  if (!data) return pageMeta({ title: "Profile Not Found", description: "This Podium profile doesn't exist or is private.", index: false });
   const { profile, isPrivate } = data;
+  const name = fullName(profile);
+  // Links on profiles are added by users, so search engines shouldn't follow them.
   return {
-    title: `${fullName(profile)} (@${profile.username})`,
-    description: profile.bio?.slice(0, 160) || `${fullName(profile)} on Podium.`,
+    ...pageMeta({
+      title: `${name} (@${profile.username})`,
+      // The bio first, then a line about the page, so even a short bio makes a useful description.
+      description: fitDescription([
+        profile.bio ?? "",
+        `${name}'s Podium profile: favourite sports, kits for upcoming events and links${profile.location ? `, from ${profile.location}` : ""}.`,
+      ]),
+      path: `/u/${profile.username}`,
+    }),
     robots: { index: !isPrivate, follow: false },
   };
 }

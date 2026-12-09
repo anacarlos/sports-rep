@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { SignUp } from "@clerk/nextjs";
 import { AuthLayout } from "@/components/AuthLayout";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Create an account",
-  description: "Create a Podium account with Google, GitHub or your email.",
-  alternates: { canonical: "/sign-up" },
-  robots: { index: false },
-};
+export const metadata: Metadata = pageMeta({ title: "Create an Account", index: false, description: "Create a free Podium account with Google, GitHub or your email to save favourites, build kits and share your profile." });
 
 export default function SignUpPage() {
   return (

@@ -10,8 +10,8 @@ type SP = Promise<{ q?: string }>;
 export async function generateMetadata({ searchParams }: { searchParams: SP }): Promise<Metadata> {
   const { q = "" } = await searchParams;
   return {
-    title: q ? `Search: ${q}` : "Search",
-    description: "Search the podium collection and events calendar.",
+    title: q ? `Search Results for “${q.slice(0, 40)}”` : "Search Sportswear & Events",
+    description: "Search Podium's sportswear collection and UK events calendar by name, sport, city or category.",
     // Result pages are thin, duplicate content: keep them out of the index but let crawlers follow links.
     robots: { index: false, follow: true },
   };

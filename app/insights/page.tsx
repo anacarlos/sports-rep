@@ -3,12 +3,9 @@ import { DownloadIcon } from "@/components/CollectionBrowser";
 import { RevenueChart } from "@/components/RevenueChart";
 import { compact, fillPct, filterEvents, MONTH_YEARS, unitsByCategory } from "@/lib/catalog";
 import { getSiteStats } from "@/lib/stats";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Insights",
-  description: "Shop and event performance: revenue, pieces sold, event fill and ratings, with CSV export.",
-  alternates: { canonical: "/insights" },
-};
+export const metadata: Metadata = pageMeta({ title: "Shop & Event Insights: Sales, Ratings & Reviews", path: "/insights", description: "Podium's shop and event performance at a glance: revenue, pieces sold, event fill rates and customer ratings, with every figure downloadable as CSV." });
 
 const gbp = (n: number) => "£" + (n >= 1_000_000 ? (n / 1_000_000).toFixed(2) + "m" : compact(n));
 const signed = (n: number) => (n >= 0 ? "+" : "") + n + "%";

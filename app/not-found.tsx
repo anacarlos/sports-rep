@@ -4,8 +4,9 @@ import { ProductCard } from "@/components/Cards";
 import { filterEvents, getProduct } from "@/lib/catalog";
 import { getRatings } from "@/lib/ratings";
 import { reveal } from "@/lib/reveal";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
+export const metadata: Metadata = pageMeta({ title: "Page Not Found", index: false, description: "This page doesn't exist or has moved. Search Podium, or head to the sportswear collection or events calendar." });
 
 const Arrow = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>

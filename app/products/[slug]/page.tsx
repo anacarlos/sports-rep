@@ -11,6 +11,7 @@ import { Stars } from "@/components/Stars";
 import { getProduct, money, photoUrl, products, SITE } from "@/lib/catalog";
 import { getFeedbackFor, summarise } from "@/lib/feedback";
 import { eventsFor, pieceInfo } from "@/lib/guides";
+import { fitDescription, pageMeta } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
 
@@ -18,15 +19,21 @@ export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
 }
 
+/** Words people search for, per category, for the page title. */
+const CATEGORY_KEYWORDS: Record<string, string> = {
+  Run: "Running Clothing", Train: "Training & Gym Wear", Court: "Tennis Clothing",
+  Swim: "Swimwear", Cycle: "Cycling Clothing", Layers: "Sports Layers",
+};
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = getProduct((await params).slug);
-  if (!p) return { title: "Piece not found" };
-  return {
-    title: `${p.name} · ${p.category}`,
-    description: p.description,
-    alternates: { canonical: `/products/${p.slug}` },
-    openGraph: { title: p.name, description: p.description, url: `/products/${p.slug}` },
-  };
+  if (!p) return pageMeta({ title: "Piece Not Found", description: "This Podium piece doesn't exist or is no longer available.", index: false });
+  const colours = p.colours.length > 1 ? `${p.colours.slice(0, -1).join(", ")} or ${p.colours.at(-1)}` : p.colours[0];
+  return pageMeta({
+    title: `${p.name}: ${CATEGORY_KEYWORDS[p.category] ?? p.category}`,
+    description: fitDescription([p.description, `${money(p.price)} in ${colours}.`]),
+    path: `/products/${p.slug}`,
+  });
 }
 
 export default async function ProductPage({ params }: { params: Params }) {

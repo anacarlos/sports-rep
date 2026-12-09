@@ -5,11 +5,9 @@ import { AdminTabs } from "@/components/AdminTabs";
 import { SubscriberAdmin } from "@/components/SubscriberAdmin";
 import { checkAdmin } from "@/lib/adminAccess";
 import { listSubscribers, type Subscriber } from "@/lib/newsletter";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Admin: newsletter subscribers",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = pageMeta({ title: "Admin: Newsletter Subscribers", index: false, description: "Podium admin: view, edit and export newsletter subscribers." });
 
 export default async function AdminPage() {
   await connection(); // Always load the latest list, never a saved copy.

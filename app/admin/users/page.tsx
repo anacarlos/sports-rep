@@ -5,11 +5,9 @@ import { AdminTabs } from "@/components/AdminTabs";
 import { ProfileAdmin } from "@/components/ProfileAdmin";
 import { adminSession } from "@/lib/adminAccess";
 import { listProfiles, type Profile } from "@/lib/profiles";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Admin: users and roles",
-  robots: { index: false, follow: false },
-};
+export const metadata: Metadata = pageMeta({ title: "Admin: Users & Roles", index: false, description: "Podium admin: see every user profile and change names and roles." });
 
 export default async function AdminUsersPage() {
   await connection(); // Always load the latest list, never a saved copy.

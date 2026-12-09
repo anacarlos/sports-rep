@@ -6,12 +6,9 @@ import { getProduct, type Product } from "@/lib/catalog";
 import { listFavorites } from "@/lib/favorites";
 import { getFeedbackFor, summarise } from "@/lib/feedback";
 import { myProfile } from "@/lib/profiles";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "My favourites",
-  description: "The Podium pieces you've saved.",
-  robots: { index: false },
-};
+export const metadata: Metadata = pageMeta({ title: "My Favourites", index: false, description: "The Podium sportswear pieces you've saved with the heart, all in one place." });
 
 // Signed-out visitors are sent to /sign-in first (see proxy.ts).
 export default async function FavoritesPage() {

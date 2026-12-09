@@ -3,12 +3,9 @@ import Link from "next/link";
 import { HelpCentre } from "@/components/HelpCentre";
 import { JsonLd } from "@/components/JsonLd";
 import { HELP } from "@/lib/help";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Help",
-  description: "Answers about every part of Podium: shopping and sizes, events and entries, workout plans, locations, reviews, downloads, your account, accessibility and privacy.",
-  alternates: { canonical: "/help" },
-};
+export const metadata: Metadata = pageMeta({ title: "Help Centre: Orders, Sizing, Events & Accounts", path: "/help", description: "Answers about Podium: shopping and sizing, event entries, workout plans, locations, reviews, your account, accessibility and privacy." });
 
 export default function HelpPage() {
   const faq = HELP.flatMap((t) => t.items);

@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EventsBrowser } from "@/components/EventsBrowser";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Events",
-  description: "Half marathons, trail races, pro-ams, open water, sportives and charity football. Small fields, good food, proper finish lines.",
-  alternates: { canonical: "/events" },
-};
+export const metadata: Metadata = pageMeta({ title: "UK Sports Events: Half Marathons, Trail & Swims", path: "/events", description: "Enter small-field UK sports events: half marathons, trail races, open water swims, cycling sportives, a tennis pro-am and charity five-a-side football." });
 
 export default function EventsPage() {
   return (

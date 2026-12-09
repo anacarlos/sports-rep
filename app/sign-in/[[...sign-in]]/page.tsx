@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { SignIn } from "@clerk/nextjs";
 import { AuthLayout } from "@/components/AuthLayout";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Sign in",
-  description: "Sign in to Podium with Google, GitHub or your email.",
-  alternates: { canonical: "/sign-in" },
-  robots: { index: false },
-};
+export const metadata: Metadata = pageMeta({ title: "Sign In", index: false, description: "Sign in to Podium with Google, GitHub or your email to manage your profile, kits and favourites." });
 
 export default function SignInPage() {
   return (

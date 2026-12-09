@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TrainingBrowser } from "@/components/TrainingBrowser";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Workout plans",
-  description: "Free workout plans for running, swimming and hiking, from a first 5K to a multi-day trek. A typical week, how each plan builds, and the kit that suits it.",
-  alternates: { canonical: "/training" },
-};
+export const metadata: Metadata = pageMeta({ title: "Free Workout Plans for Running, Swimming & Hiking", path: "/training", description: "Free workout plans for running, swimming and hiking, from your first 5K to a multi-day trek. See a typical week, how each plan builds and the kit to wear." });
 
 export default function TrainingPage() {
   return (

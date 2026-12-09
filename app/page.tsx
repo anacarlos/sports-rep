@@ -9,8 +9,9 @@ import { compact, filterEvents, getEvent, getProduct, type Photo } from "@/lib/c
 import { ratingsFrom } from "@/lib/ratings";
 import { reveal } from "@/lib/reveal";
 import { getSiteStats } from "@/lib/stats";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = pageMeta({ title: "Podium: Sportswear for Running, Training & UK Sports Events", absolute: true, path: "/", description: "Considered sportswear for running, training, tennis and swimming, plus small-field UK races and events. Shop the collection and enter your next event." });
 
 /** "Make today count" backdrop: a runner on a grassy ridge above the clouds. */
 const CTA_PHOTO: Photo = {

@@ -2,12 +2,9 @@ import type { Metadata } from "next";
 import { UserProfile } from "@clerk/nextjs";
 import { PublicProfileForm } from "@/components/PublicProfileForm";
 import { myProfile } from "@/lib/profiles";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Account settings",
-  description: "Edit your public profile, name, email address, picture and sign-in options.",
-  robots: { index: false },
-};
+export const metadata: Metadata = pageMeta({ title: "Account Settings", index: false, description: "Manage your Podium account: edit your public profile, name, email address, profile picture and sign-in options." });
 
 // Signed-out visitors are sent to /sign-in first (see proxy.ts).
 export default async function AccountPage() {

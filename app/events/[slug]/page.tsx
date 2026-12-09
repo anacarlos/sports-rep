@@ -11,6 +11,7 @@ import { eventDate, events, getEvent, INCLUDED, photoUrl, SCHEDULES, SITE } from
 import { getFeedbackFor, summarise } from "@/lib/feedback";
 import { eventInfo, eventTimes, kitFor, PREP } from "@/lib/guides";
 import { getRatings } from "@/lib/ratings";
+import { fitDescription, pageMeta } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
 
@@ -20,14 +21,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const e = getEvent((await params).slug);
-  if (!e) return { title: "Event not found" };
-  const description = `${eventDate(e).long}, ${e.venue}, ${e.city}. ${e.description}`;
-  return {
-    title: `${e.name}, ${e.city}`,
-    description,
-    alternates: { canonical: `/events/${e.slug}` },
-    openGraph: { title: e.name, description, url: `/events/${e.slug}` },
-  };
+  if (!e) return pageMeta({ title: "Event Not Found", description: "This Podium event doesn't exist or has finished.", index: false });
+  return pageMeta({
+    title: `${e.name} ${e.date.slice(0, 4)}, ${e.city}`,
+    description: fitDescription([`${eventDate(e).long} at ${e.venue}, ${e.city}.`, e.description]),
+    path: `/events/${e.slug}`,
+  });
 }
 
 export default async function EventPage({ params }: { params: Params }) {
