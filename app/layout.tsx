@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import Script from "next/script";
 import { ClerkProvider } from "@clerk/nextjs";
 import { ProfileProvider } from "@/components/ProfileProvider";
 import { Inter, Inter_Tight } from "next/font/google";
@@ -63,6 +64,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Every photo is served by Unsplash: open that connection while the page is still loading.
             React moves this <link> into <head>. */}
         <link rel="preconnect" href="https://images.unsplash.com" />
+        {/* Umami: privacy-friendly visit counts, no cookies. It loads after the page is ready, so it never
+            slows it down, and data-domains stops it counting visits on localhost while developing. */}
+        <Script
+          src="https://cloud.umami.is/script.js"
+          data-website-id="c7434b63-a777-49c4-bc25-7873591e7c23"
+          data-domains="sports-rep.vercel.app"
+          strategy="afterInteractive"
+        />
         <a className="skip-link" href="#main">Skip to content</a>
         <JsonLd
           data={{
