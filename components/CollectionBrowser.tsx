@@ -32,20 +32,22 @@ export function CollectionBrowser({ ratings }: { ratings: RatingMap }) {
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search pieces" />
         </label>
         <label className="sr-only" htmlFor="cat-select">Category</label>
-        <select id="cat-select" className="select" style={{ flex: "0 1 170px" }} value={category} onChange={(e) => setCategory(e.target.value)}>
+        <select id="cat-select" className="select filter-select" style={{ flex: "0 1 170px" }} value={category} onChange={(e) => setCategory(e.target.value)}>
           <option value="All">All categories</option>
           {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
         </select>
         <label className="sr-only" htmlFor="sort-select">Sort</label>
-        <select id="sort-select" className="select" style={{ flex: "0 1 190px" }} value={sort} onChange={(e) => setSort(e.target.value)}>
+        <select id="sort-select" className="select filter-select" style={{ flex: "0 1 190px" }} value={sort} onChange={(e) => setSort(e.target.value)}>
           <option value="featured">Sort: Featured</option>
           <option value="price-asc">Price, low to high</option>
           <option value="price-desc">Price, high to low</option>
           <option value="rating">Top rated</option>
         </select>
-        <a className="export-btn" href={`/api/export/products${exportQs ? `?${exportQs}` : ""}`} download><DownloadIcon />Export to CSV</a>
       </form>
-      <p className="result-label" role="status">{list.length} {list.length === 1 ? "piece" : "pieces"}</p>
+      <div className="result-row">
+        <p className="result-label" role="status">{list.length} {list.length === 1 ? "piece" : "pieces"}</p>
+        <a className="export-link" href={`/api/export/products${exportQs ? `?${exportQs}` : ""}`} download><DownloadIcon />Export to CSV</a>
+      </div>
       {list.length === 0 ? (
         <div className="empty">
           <h2>Nothing matches that yet</h2>

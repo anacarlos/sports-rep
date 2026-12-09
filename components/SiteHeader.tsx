@@ -115,7 +115,7 @@ export function SiteHeader() {
           <HeaderSearch />
           <Link href="/search" className="icon-circle search-link" aria-label="Search"><SearchIcon /></Link>
           <Show when="signed-out">
-            <Link href="/sign-in" className="account-btn signin-btn" aria-current={active("/sign-in") || active("/sign-up") ? "page" : undefined}><UserIcon />Sign in</Link>
+            <Link href="/sign-in" className="account-btn signin-btn" aria-current={active("/sign-in") || active("/sign-up") ? "page" : undefined}><UserIcon /><span className="signin-label">Sign in</span></Link>
           </Show>
           <Show when="signed-in">
             <Link href="/favorites" className="icon-circle fav-link" aria-current={active("/favorites") ? "page" : undefined} aria-label={`My favourites, ${favCount} saved`}>

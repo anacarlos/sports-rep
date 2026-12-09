@@ -76,12 +76,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         <div className="detail">
           <div className="gallery">
             <Media tone={p.tone} photo={p.photo} credit className="main" sizes="(max-width: 860px) 100vw, 600px" priority />
-            <div className="thumbs" aria-hidden="true">
-              {/* Detail crops of the same photo, as in the design's three detail tiles. */}
-              <Media tone={p.tone} photo={p.photo} decorative sizes="(max-width: 860px) 60vw, 420px" focus="50% 25%" zoom={1.7} />
-              <Media tone={p.tone} photo={p.photo} decorative sizes="(max-width: 860px) 60vw, 420px" focus="50% 55%" zoom={1.4} />
-              <Media tone={p.tone} photo={p.photo} decorative sizes="(max-width: 860px) 60vw, 420px" focus="40% 85%" zoom={2} />
-            </div>
+            {/* One photo per piece for now. Add a thumbnail row here once pieces have more than one photo. */}
           </div>
           <div className="buy">
             <div>
