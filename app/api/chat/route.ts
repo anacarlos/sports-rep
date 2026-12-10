@@ -1,29 +1,12 @@
 // The chat assistant: sends the conversation to Google Gemini and streams the reply back as plain text.
 // The API key stays here on the server. Visitors never see it.
 import { CHAT_MAX_CHARS, CHAT_MAX_TURNS, systemPrompt } from "@/lib/assistant";
-
-// Fast and light first; the bigger Flash model only if the first one is busy.
-const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"];
-const API = "https://generativelanguage.googleapis.com/v1beta/models";
+import { GEMINI_API as API, GEMINI_MODELS as MODELS, geminiKey, rateLimiter, visitorIp } from "@/lib/gemini";
 
 type Turn = { role: "user" | "assistant"; text: string };
 
-/* ------------------------------------------------------------ fair use */
-// Best effort: each server instance keeps its own count, so this slows down one busy visitor
-// rather than guaranteeing an exact limit. Google's own daily limit still applies on top.
-const PER_MINUTE = 8;
-const PER_DAY = 80;
-const seen = new Map<string, number[]>();
-
-function tooMany(ip: string) {
-  const now = Date.now();
-  const recent = (seen.get(ip) ?? []).filter((t) => now - t < 86_400_000);
-  if (recent.length >= PER_DAY || recent.filter((t) => now - t < 60_000).length >= PER_MINUTE) return true;
-  recent.push(now);
-  seen.set(ip, recent);
-  if (seen.size > 5000) seen.delete(seen.keys().next().value!); // keep memory small
-  return false;
-}
+// Fair use: up to 8 messages a minute and 80 a day per visitor.
+const tooMany = rateLimiter(8, 80);
 
 /** Browsers send the page's origin with every POST; it must be this site. */
 function sameSite(req: Request) {
@@ -51,14 +34,13 @@ function cleanTurns(raw: unknown): Turn[] | null {
 }
 
 export async function POST(req: Request) {
-  const key = process.env.GEMINI_API_KEY?.trim();
+  const key = geminiKey();
   if (!key) return fail(503, "The assistant isn't set up yet.");
 
   // Only this site's own pages may use the assistant.
   if (!sameSite(req)) return fail(403, "Not allowed.");
 
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
-  if (tooMany(ip)) return fail(429, "You're sending messages quickly. Please wait a minute and try again.");
+  if (tooMany(visitorIp(req.headers))) return fail(429, "You're sending messages quickly. Please wait a minute and try again.");
 
   let body: { messages?: unknown };
   try {
@@ -83,7 +65,7 @@ export async function POST(req: Request) {
       body: payload,
       signal: req.signal,
     }).catch(() => undefined);
-    if (upstream?.ok || (upstream && upstream.status !== 429 && upstream.status !== 503)) break;
+    if (upstream?.ok || (upstream && ![404, 429, 503].includes(upstream.status))) break;
   }
 
   if (!upstream?.ok || !upstream.body) {

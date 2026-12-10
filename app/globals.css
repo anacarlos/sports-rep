@@ -1185,3 +1185,77 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
   .chat-panel, .chat-typing i { animation: none; }
   .chat-bubble { transition: none; }
 }
+
+/* ---------------------------------------------------------------- kit finder */
+.kf-quiz { max-width: 760px; margin: 0 auto; }
+.kf-progress-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 36px; }
+.kf-back { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--muted); font-size: 14px; cursor: pointer; padding: 8px 0; }
+.kf-back:hover { color: var(--ink); }
+.kf-bar { height: 6px; border-radius: 999px; background: var(--band); overflow: hidden; margin: 14px 0 44px; }
+.kf-bar span { display: block; height: 100%; border-radius: inherit; background: var(--ink); transition: width 0.4s var(--ease); }
+.kf-bar-big { height: 10px; margin: 32px 0 18px; }
+.kf-question { font-size: clamp(34px, 5vw, 58px); letter-spacing: -0.04em; line-height: 1.05; margin: 0; }
+.kf-question:focus, .kf-title:focus { outline: none; }
+.kf-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 32px; }
+.kf-options-many { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.kf-option {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; min-height: 64px; padding: 16px 20px;
+  border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+.kf-option:hover { border-color: var(--ink); transform: translateY(-1px); }
+.kf-option[aria-checked="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.kf-option-label { font-size: 16px; font-weight: 500; }
+.kf-option-note { font-size: 13px; opacity: 0.7; }
+.kf-notes { margin-top: 28px; display: flex; flex-direction: column; gap: 8px; }
+.kf-notes label { font-size: 14px; font-weight: 500; }
+.kf-hint { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.5; }
+.kf-error { margin: 20px 0 0; color: var(--error); font-size: 14px; }
+.kf-actions { display: flex; justify-content: flex-end; margin-top: 32px; }
+.kf-building { text-align: center; padding: clamp(40px, 10vh, 120px) 0; }
+.kf-waiting { font-size: 17px; margin: 0 0 10px; min-height: 1.5em; }
+.kf-hero { text-align: center; max-width: 860px; margin: 0 auto; padding: clamp(24px, 5vw, 56px) clamp(20px, 4vw, 48px); border-radius: 32px; background: var(--band); }
+.kf-title { font-size: clamp(40px, 6vw, 80px); }
+.kf-hero .lede { max-width: 620px; margin-inline: auto; }
+.kf-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; margin-top: 22px; font-size: 15px; color: var(--muted); }
+.kf-meta strong { color: var(--ink); font-weight: 500; }
+.kf-buttons { margin-top: 28px; }
+.kf-section { margin-top: clamp(48px, 7vw, 88px); }
+.kf-h2 { margin: 0 0 24px; font-size: clamp(26px, 3vw, 34px); }
+.kf-pieces { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 32px 20px; }
+.kf-colour { display: flex; align-items: center; gap: 8px; margin: -4px 0 0; font-size: 13px; color: var(--muted); }
+.kf-dot { width: 14px; height: 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.15); }
+.kf-reason { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.kf-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.kf-panel { display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: var(--band); color: var(--ink); transition: transform 0.3s var(--ease); }
+.kf-panel:hover { transform: translateY(-3px); color: var(--ink); }
+.kf-panel .media { border-radius: 0; aspect-ratio: 16 / 9; }
+.kf-panel-plan { justify-content: flex-end; min-height: 260px; background: var(--ink); color: var(--bg); }
+.kf-panel-plan:hover { color: var(--bg); }
+.kf-panel-plan .eyebrow { color: inherit; opacity: 0.7; }
+.kf-panel-body { padding: 24px 26px 28px; display: flex; flex-direction: column; gap: 10px; }
+.kf-panel-body p:not(.eyebrow) { margin: 0; font-size: 15px; line-height: 1.5; opacity: 0.85; }
+.kf-panel-title { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.03em; margin: 0; }
+.kf-link { font-size: 14px; font-weight: 500; margin-top: 6px; }
+.kf-tips { margin: 0; padding: 0; list-style: none; counter-reset: tip; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.kf-tips li { counter-increment: tip; padding: 22px 24px; border-radius: 22px; border: 1px solid var(--hairline); font-size: 15px; line-height: 1.55; }
+.kf-tips li::before { content: counter(tip, decimal-leading-zero); display: block; font-size: 12px; letter-spacing: 0.12em; color: var(--muted); margin-bottom: 10px; }
+@media (max-width: 600px) {
+  .kf-options, .kf-options-many { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kf-option { padding: 14px 16px; min-height: 56px; }
+  .kf-pieces { grid-template-columns: 1fr 1fr; gap: 24px 12px; }
+  .kf-actions .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kf-bar span, .kf-option, .kf-panel { transition: none; }
+}
+.kf-needs { border: 0; margin: 32px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.kf-need { min-height: 44px; }
+.kf-notes-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.kf-count { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.kf-asked { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px 40px; padding: clamp(22px, 4vw, 36px); border-radius: 28px; border: 1px solid var(--hairline); }
+.kf-asked-needs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.kf-asked-needs li { padding: 7px 14px; border-radius: 999px; background: var(--band); font-size: 14px; }
+.kf-asked-notes { margin: 16px 0 0; padding-left: 14px; border-left: 2px solid var(--border); color: var(--muted); font-size: 15px; line-height: 1.55; font-style: italic; overflow-wrap: anywhere; }
+.kf-asked-answer { align-self: center; }
+.kf-asked-answer p:not(.eyebrow) { margin: 0; font-size: 16px; line-height: 1.6; }

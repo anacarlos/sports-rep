@@ -38,6 +38,7 @@ function knowledge() {
 - / Home page
 - /products The whole collection. By sport: ${CATEGORIES.map((c) => `/products?category=${c}`).join(", ")}. Cheapest first: /products?sort=price-asc
 - /events Every event. By sport: ${SPORTS.map((x) => `/events?sport=${x}`).join(", ")}. By city: ${CITIES.map((c) => `/events?city=${encodeURIComponent(c)}`).join(", ")}
+- /kit-finder Kit Finder: a seven-question quiz plus optional extra needs (running hot, rain, pockets, sensitive skin and more), then an AI-styled kit from the collection. Suggest it when someone wants a full outfit picked for them.
 - /training Free training plans: /training?sport=Running, /training?sport=Swimming, /training?sport=Hiking
 - /locations Where events happen, with a map and travel tips
 - /volunteer Volunteer roles at events (sign-ups aren't open yet)
