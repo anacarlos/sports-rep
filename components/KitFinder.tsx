@@ -32,6 +32,7 @@ export function KitFinder() {
   const [answers, setAnswers] = useState<Answers>(EMPTY);
   const [kit, setKit] = useState<KitResult | null>(null);
   const [error, setError] = useState("");
+  const [signIn, setSignIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -68,11 +69,13 @@ export function KitFinder() {
 
   async function build() {
     setError("");
+    setSignIn(false);
     setLoading(true);
     const res = await recommendKit(answers).catch(() => ({ ok: false as const, error: "Couldn't reach Podium. Check your connection and try again." }));
     setLoading(false);
     if (!res.ok) {
       setError(res.error);
+      setSignIn(!!("signIn" in res && res.signIn));
       return;
     }
     setKit(res.kit);
@@ -173,7 +176,12 @@ export function KitFinder() {
           </>
         )}
 
-        {error && <p className="kf-error" role="alert">{error}</p>}
+        {error && (
+          <p className="kf-error" role="alert">
+            {error}
+            {signIn && <> <Link href="/sign-in?redirect_url=/kit-finder">Sign in now</Link></>}
+          </p>
+        )}
 
         <div className="kf-actions">
           {extras ? (
@@ -370,7 +378,9 @@ function KitPage({ kit, answers, headingRef, onRestart }: { kit: KitResult; answ
         <p className="note" style={{ marginTop: 32 }}>
           {kit.source === "ai"
             ? "This kit was put together by Google Gemini from Podium's real collection. AI can get things wrong, so check sizes and details on each piece's page."
-            : "Our AI stylist was busy, so our kit guide chose these pieces using the same answers."}{" "}
+            : kit.guideReason === "resting"
+              ? "Our AI stylist has had a very busy day and is resting until tomorrow, so our kit guide chose these pieces using the same answers."
+              : "Our AI stylist was busy, so our kit guide chose these pieces using the same answers."}{" "}
           Checkout isn&apos;t open yet, so nothing is charged.
         </p>
       </section>

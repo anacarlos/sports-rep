@@ -275,7 +275,9 @@ function tidy(ai: AiKit, a: Answers): KitResult | null {
   };
 }
 
-export async function buildKit(a: Answers): Promise<KitResult> {
+/** Builds the kit with Gemini, or with the built-in rules when `useAi` is false or Gemini can't help. */
+export async function buildKit(a: Answers, useAi = true): Promise<KitResult> {
+  if (!useAi) return { ...ruleKit(a), guideReason: "resting" };
   const ai = await geminiJson<AiKit>({ system: SYSTEM, prompt: promptFor(a), schema: SCHEMA });
-  return (ai && tidy(ai, a)) || ruleKit(a);
+  return (ai && tidy(ai, a)) || { ...ruleKit(a), guideReason: "busy" };
 }

@@ -142,4 +142,6 @@ export type KitResult = {
   needsNote: string;
   /** "ai" when Gemini built it; "guide" when the built-in rules did (Gemini busy or off). */
   source: "ai" | "guide";
+  /** Why the built-in guide chose: Gemini was busy, or the site reached today's AI cap. */
+  guideReason?: "busy" | "resting";
 };

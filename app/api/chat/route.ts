@@ -1,12 +1,11 @@
 // The chat assistant: sends the conversation to Google Gemini and streams the reply back as plain text.
 // The API key stays here on the server. Visitors never see it.
 import { CHAT_MAX_CHARS, CHAT_MAX_TURNS, systemPrompt } from "@/lib/assistant";
-import { GEMINI_API as API, GEMINI_MODELS as MODELS, geminiKey, rateLimiter, visitorIp } from "@/lib/gemini";
+import { aiVisitor, limitMessage, takeAi } from "@/lib/aiLimits";
+import { isBot } from "@/lib/bots";
+import { GEMINI_API as API, GEMINI_MODELS as MODELS, geminiKey } from "@/lib/gemini";
 
 type Turn = { role: "user" | "assistant"; text: string };
-
-// Fair use: up to 8 messages a minute and 80 a day per visitor.
-const tooMany = rateLimiter(8, 80);
 
 /** Browsers send the page's origin with every POST; it must be this site. */
 function sameSite(req: Request) {
@@ -37,10 +36,8 @@ export async function POST(req: Request) {
   const key = geminiKey();
   if (!key) return fail(503, "The assistant isn't set up yet.");
 
-  // Only this site's own pages may use the assistant.
-  if (!sameSite(req)) return fail(403, "Not allowed.");
-
-  if (tooMany(visitorIp(req.headers))) return fail(429, "You're sending messages quickly. Please wait a minute and try again.");
+  // Only this site's own pages may use the assistant, and never bots or scripts.
+  if (!sameSite(req) || isBot(req.headers.get("user-agent"))) return fail(403, "Not allowed.");
 
   let body: { messages?: unknown };
   try {
@@ -50,6 +47,11 @@ export async function POST(req: Request) {
   }
   const turns = cleanTurns(body.messages);
   if (!turns) return fail(400, "Please type a question first.");
+
+  // Fair use (see lib/aiLimits.ts): per minute, per day per person, and a daily cap for the whole site.
+  const who = await aiVisitor(req.headers);
+  const denied = await takeAi("chat", who, req.headers);
+  if (denied) return fail(denied === "site" ? 503 : 429, limitMessage("chat", denied, who.member));
 
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: systemPrompt() }] },

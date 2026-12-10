@@ -1,3 +1,5 @@
+import { AI_LIMITS } from "./aiAllowance";
+
 // Help centre content: one topic for every part of the site.
 // Keep answers honest about what's live (no checkout or bookings yet; accounts run on Clerk).
 
@@ -110,6 +112,7 @@ export const HELP: HelpTopic[] = [
       { q: "Do you use tracking cookies?", a: "No. The site doesn't use advertising or tracking cookies." },
       { q: "Do you measure visits?", a: "Yes, with Umami, a privacy-friendly analytics tool. It counts page views, which pages are popular and roughly where visitors come from, without cookies and without collecting anything that identifies you." },
       { q: "How does the Kit Finder work?", a: "Answer seven quick questions about your sport, weather, experience, event, budget, size and colours. On the last, optional step you can tick extra needs, such as running hot, rain, pockets or sensitive skin, and describe anything else in your own words. Google Gemini then builds a kit from Podium's real collection, with an event and a training plan to match. If the AI is busy, our built-in kit guide picks instead, so you always get a result. Your answers are sent to Google to build the kit, so please don't include personal details in your notes. It can't give medical advice: for injuries or health conditions, check with a doctor or physiotherapist.", links: [["Try the Kit Finder", "/kit-finder"]] },
+      { q: "Is there a limit on the chat and Kit Finder?", a: `Yes, a fair-use allowance, so everyone gets a turn. Without signing in, you can send ${AI_LIMITS.chat.visitorDay} chat messages and build ${AI_LIMITS.kit.visitorDay} kits a day. Signed in, it's ${AI_LIMITS.chat.memberDay} messages and ${AI_LIMITS.kit.memberDay} kits. There's also a short pause if you send lots very quickly. Allowances reset overnight. On a very busy day the whole site has a limit too: then the chat rests until tomorrow, and the Kit Finder uses our built-in kit guide instead.`, links: [["Sign in", "/sign-in"]] },
       { q: "How does the chat assistant work?", a: "The chat bubble in the bottom-left corner is an assistant powered by Google Gemini. It answers from Podium's own collection, events, plans and help answers, and can get things wrong. What you type is sent to Google to write the reply, and on the free plan Google may use it to improve its products, so please don't share personal details. The conversation stays in this browser tab until you close it or start a new chat." },
       { q: "Where do the photos come from?", a: "Product and event photos are free photos from Unsplash, loaded from Unsplash and credited to each photographer." },
     ],

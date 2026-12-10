@@ -1259,3 +1259,15 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 .kf-asked-notes { margin: 16px 0 0; padding-left: 14px; border-left: 2px solid var(--border); color: var(--muted); font-size: 15px; line-height: 1.55; font-style: italic; overflow-wrap: anywhere; }
 .kf-asked-answer { align-self: center; }
 .kf-asked-answer p:not(.eyebrow) { margin: 0; font-size: 16px; line-height: 1.6; }
+.kf-error a { color: var(--ink); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+/* admin: AI usage */
+.ai-cap { padding: 22px 24px; border-radius: 24px; border: 1px solid var(--hairline); }
+.ai-cap-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ai-cap-label { margin: 0; font-weight: 500; }
+.ai-cap-num { margin: 0; color: var(--muted); }
+.ai-cap-num strong { color: var(--ink); font-size: 22px; font-weight: 500; }
+.ai-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.ai-stat { display: flex; flex-direction: column; gap: 4px; padding: 20px 22px; border-radius: 22px; background: var(--band); }
+.ai-stat-num { font-family: var(--display); font-size: 36px; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ai-stat-label { font-weight: 500; font-size: 15px; }
+.ai-stat-note { font-size: 13px; color: var(--muted); line-height: 1.4; }

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const TABS = [
   { href: "/admin", label: "Newsletter subscribers" },
   { href: "/admin/users", label: "Users and roles" },
+  { href: "/admin/ai", label: "AI usage" },
 ];
 
 /** Switches between the admin sections. */

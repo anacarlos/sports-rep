@@ -1,13 +1,11 @@
 // Clerk reads the sign-in session on each request, so pages and server code can tell who's signed in.
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { CRAWLER } from "@/lib/bots";
 
 // Pages that need a signed-in user. Anyone else is sent to /sign-in first.
 // (The admin page also checks that the user is an admin: see lib/adminAccess.ts.)
 const needsSignIn = createRouteMatcher(["/admin(.*)", "/account(.*)", "/kits(.*)", "/favorites(.*)"]);
-
-// Search engines and link-preview bots. They never sign in and don't keep cookies.
-const CRAWLER = /bot\b|bot\/|crawler|spider|slurp|facebookexternalhit|facebookcatalog|embedly|quora link preview|outbrain|pinterest|vkshare|w3c_validator|whatsapp|telegrambot|slackbot|discordbot|linkedinbot|redditbot|applebot|duckduckbot|bingpreview|yandex|baiduspider|semrush|ahrefs|lighthouse|chrome-lighthouse|google-inspectiontool|googleother|storebot-google|feedfetcher/i;
 
 const clerk = clerkMiddleware(
   async (auth, req) => {
