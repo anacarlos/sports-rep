@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { JsonLd } from "@/components/JsonLd";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { ShopProvider } from "@/components/ShopProvider";
+import { ChatWidget } from "@/components/ChatWidget";
 import { SITE } from "@/lib/catalog";
 import "./globals.css";
 import { clampText } from "@/lib/seo";
@@ -93,6 +94,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <SiteHeader />
               <main id="main" tabIndex={-1}>{children}</main>
               <SiteFooter />
+              <ChatWidget />
             </ShopProvider>
           </ProfileProvider>
         </ClerkProvider>
