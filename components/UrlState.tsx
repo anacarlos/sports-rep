@@ -22,7 +22,8 @@ export function useSyncUrl(params: Record<string, string>, defaults: Record<stri
     if (!mounted.current) { mounted.current = true; return; }
     const qs = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && v !== defaults[k])).toString();
     lastWritten = qs;
-    window.history.replaceState(window.history.state, "", qs ? `?${qs}` : window.location.pathname);
+    // Keep any #anchor, so a link to one plan or place still points at it.
+    window.history.replaceState(window.history.state, "", (qs ? `?${qs}` : window.location.pathname) + window.location.hash);
   }, [params, defaults]);
 }
 

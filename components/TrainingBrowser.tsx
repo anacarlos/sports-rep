@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { eventDate, getEvent, getProduct, type Product } from "@/lib/catalog";
 import { PLAN_SPORTS, plansFor, type Plan, type PlanSport } from "@/lib/training";
@@ -16,6 +16,19 @@ export function TrainingBrowser() {
   const params = useMemo(() => ({ sport }), [sport]);
   useSyncUrl(params, DEFAULTS);
   const list = plansFor(sport);
+
+  // A link to one plan (/training?sport=Swimming#open-water-mile) only finds it once its sport's
+  // tab is showing, so scroll to it then. Once per link, so switching tabs later doesn't jump.
+  const scrolledTo = useRef("");
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id || scrolledTo.current === id) return;
+    const el = document.getElementById(id);
+    if (el) {
+      scrolledTo.current = id;
+      el.scrollIntoView({ block: "start" });
+    }
+  }, [sport]);
 
   return (
     <>

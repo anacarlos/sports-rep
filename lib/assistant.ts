@@ -1,9 +1,10 @@
 // The chat assistant's instructions and knowledge, built from the site's own content.
 // Server only: this text is sent to Gemini and never to the browser.
 import "server-only";
-import { events, eventDate, money, products, SITE } from "./catalog";
+import { CATEGORIES, CITIES, events, eventDate, money, products, SITE, SPORTS } from "./catalog";
 import { kitFor } from "./guides";
 import { HELP } from "./help";
+import { locations } from "./locations";
 import { plans } from "./training";
 
 /** Longest message a visitor can send, in characters. */
@@ -22,16 +23,30 @@ function knowledge() {
     return `- ${e.name} (${e.sport}, ${e.format}) on ${eventDate(e).long} at ${e.venue}, ${e.city}. ${money(e.price)} ${e.per}, ${left} ${e.unit} left. /events/${e.slug}\n  ${e.description} Suggested kit: ${kit}.`;
   });
   const plansText = plans.map(
-    (p) => `- ${p.name} (${p.sport}, ${p.level}, ${p.weeks} weeks, ${p.perWeek} a week): ${p.goal} /training#${p.slug}`,
+    (p) => `- ${p.name} (${p.sport}, ${p.level}, ${p.weeks} weeks, ${p.perWeek} a week): ${p.goal} /training?sport=${p.sport}#${p.slug}`,
   );
-  const help = HELP.flatMap((t) => t.items.map((i) => `- ${i.q} ${i.a}`));
+  const help = HELP.flatMap((t) => t.items.map((i) => `- ${i.q} ${i.a} /help#${t.id}`));
+  const places = locations.map((l) => `- ${l.city}, ${l.region}: ${l.blurb} /locations#${l.slug}`);
 
   return [
     `PIECES IN THE COLLECTION (prices in GBP):\n${pieces.join("\n")}`,
     `EVENTS:\n${races.join("\n")}`,
     `FREE TRAINING PLANS:\n${plansText.join("\n")}`,
     `HELP CENTRE ANSWERS:\n${help.join("\n")}`,
-    `OTHER PAGES: /products (collection), /events, /training, /locations (event venues and travel), /insights (sales charts), /help, /favorites, /kits (saved outfits), /search.`,
+    `EVENT LOCATIONS (venues, maps and getting there):\n${places.join("\n")}`,
+    `SITE MAP (every page you may link to):
+- / Home page
+- /products The whole collection. By sport: ${CATEGORIES.map((c) => `/products?category=${c}`).join(", ")}. Cheapest first: /products?sort=price-asc
+- /events Every event. By sport: ${SPORTS.map((x) => `/events?sport=${x}`).join(", ")}. By city: ${CITIES.map((c) => `/events?city=${encodeURIComponent(c)}`).join(", ")}
+- /training Free training plans: /training?sport=Running, /training?sport=Swimming, /training?sport=Hiking
+- /locations Where events happen, with a map and travel tips
+- /volunteer Volunteer roles at events (sign-ups aren't open yet)
+- /insights Sales, ratings and event charts, with CSV downloads
+- /help Help Centre. Topics: ${HELP.map((t) => `${t.title} /help#${t.id}`).join(", ")}
+- /search?q=WORD Search pieces and events, for example /search?q=waterproof
+- /favorites Pieces you've saved with the heart (needs signing in)
+- /kits Your saved outfits (needs signing in)
+- /sign-up Create an account; /sign-in Sign in; /account Account settings`,
   ].join("\n\n");
 }
 
@@ -46,7 +61,8 @@ How to answer:
 - Help with Podium: choosing pieces, sizes and care, events and how to prepare, the free training plans, and how the site works. General sports and kit questions are fine when you can tie them back to Podium.
 - Use only the facts below. Never invent pieces, prices, dates, policies or stock. If you don't know, say so and point to /help.
 - Be honest about what isn't live: checkout, event booking and volunteering aren't open yet, so nothing can be bought or booked.
-- Link pages as Markdown with the site path, for example [Coastal Half Marathon](/events/coastal-half-marathon). Only use paths listed below.
+- Always include links. Link every piece, event, plan, place or page you mention, using its own page: a piece links to /products/its-slug, never to a category. Where it helps, end with one link to a sensible next step that fits the question. Only point to the Help Centre for questions about orders, accounts, privacy or how the site works.
+- Write links in Markdown with the site path, for example [Coastal Half Marathon](/events/coastal-half-marathon) or [running pieces](/products?category=Run). Only use paths from the lists and site map below, and never full web addresses.
 - Keep replies short: two to five sentences, or a short list. British English, warm and plain, no emojis.
 - Don't give medical advice. For injuries, pain or health conditions, suggest seeing a doctor or physiotherapist.
 - If a question has nothing to do with sport or Podium, politely say you can only help with Podium.
