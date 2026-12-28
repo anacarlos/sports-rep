@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { BuyBook } from "@/components/BuyBook";
+import { buyBook } from "@/app/checkout/bookActions";
+import { BuyNow } from "@/components/BuyNow";
 import { BOOK } from "@/lib/book";
 import { events, money, products } from "@/lib/catalog";
 import { pageMeta } from "@/lib/seo";
@@ -31,7 +32,7 @@ export default function BookPage() {
             <li>{BOOK.pages} pages in A5, for your phone, tablet or printer</li>
             <li>No account needed</li>
           </ul>
-          <BuyBook label={`Buy the book — ${money(BOOK.price)}`} />
+          <BuyNow start={buyBook} label={`Buy now — ${money(BOOK.price)}`} />
           <p className="note">Podium is a demo shop, so payments are practice only. Use the test card 4242 4242 4242 4242 with any future date and any CVC, never a real card. You can download the PDF straight after.</p>
         </div>
       </section>

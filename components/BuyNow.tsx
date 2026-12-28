@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { buyBook } from "@/app/checkout/bookActions";
+import type { CheckoutResult } from "@/lib/payment";
 
-export function BuyBook({ label }: { label: string }) {
+/** Goes straight to Stripe's payment page. `start` is the server action that opens it. */
+export function BuyNow({ start, label, className = "btn btn-ink btn-block" }: {
+  start: () => Promise<CheckoutResult>; label: string; className?: string;
+}) {
   const [opening, setOpening] = useState(false);
   const [error, setError] = useState("");
 
   async function buy() {
     setOpening(true);
     setError("");
-    const res = await buyBook().catch(() => ({ error: "Sorry, the payment page couldn't be opened. Please try again in a moment." }));
+    const res = await start().catch(() => ({ error: "Sorry, the payment page couldn't be opened. Please try again in a moment." }));
     if ("url" in res) return window.location.assign(res.url);
     setError(res.error);
     setOpening(false);
@@ -25,7 +28,7 @@ export function BuyBook({ label }: { label: string }) {
 
   return (
     <>
-      <button type="button" className="btn btn-ink btn-block" onClick={buy} disabled={opening}>{opening ? "Opening secure checkout…" : label}</button>
+      <button type="button" className={className} onClick={buy} disabled={opening}>{opening ? "Opening secure checkout…" : label}</button>
       {error && <p className="bag-error" role="alert">{error}</p>}
     </>
   );

@@ -11,10 +11,12 @@ type Item = { name: string; pence: number; qty: number; image?: string };
 
 const tooMany = rateLimiter(8, 60);
 
-export async function openPayment({ items, note, cancelPath, book = false }: {
+export async function openPayment({ items, note, cancelPath, book = false, bag = false }: {
   items: Item[]; note: string; cancelPath: string;
   /** Marks the payment as including the PDF book, which unlocks its download. */
   book?: boolean;
+  /** Marks the payment as being for the whole bag, which is emptied afterwards. */
+  bag?: boolean;
 }): Promise<CheckoutResult> {
   const s = stripe();
   if (!s) return { error: "Checkout isn't available right now. Please try again later." };
@@ -37,7 +39,7 @@ export async function openPayment({ items, note, cancelPath, book = false }: {
       locale: "en-GB",
       adaptive_pricing: { enabled: false }, // always pounds, like the rest of the site
       ...(userId && { client_reference_id: userId }),
-      ...(book && { metadata: { book: "yes" } }),
+      metadata: { ...(book && { book: "yes" }), ...(bag && { bag: "yes" }) },
       custom_text: { submit: { message: note } },
       success_url: `${SITE.url}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE.url}${cancelPath}`,

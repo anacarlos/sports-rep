@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { buyNow } from "@/app/checkout/actions";
 import { COLOURS, money, SIZES, type ColourName } from "@/lib/catalog";
+import { BuyNow } from "./BuyNow";
 import { SizeFinder, type SizeChart } from "./SizeFinder";
 import { radioKeys } from "@/lib/radioKeys";
 import { useShop } from "./ShopProvider";
 
-/** Colour, size and "Add to bag" from the design. The bag is kept in the browser. */
+/** Colour, size, "Add to bag" and "Buy now" from the design. The bag is kept in the browser. */
 export function ProductPurchase({ slug, name, price, colours, sizing }: {
   slug: string; name: string; price: number; colours: ColourName[];
   /** The piece's size chart and fit note, for "Find your size". */
@@ -42,6 +44,7 @@ export function ProductPurchase({ slug, name, price, colours, sizing }: {
       >
         Add to bag — {money(price)}
       </button>
+      <BuyNow className="btn btn-line btn-block" label="Buy now" start={() => buyNow({ slug, colour: colours[colour], size, qty: 1 })} />
     </>
   );
 }

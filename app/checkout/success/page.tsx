@@ -30,7 +30,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
 
   return (
     <section className="wrap page-top checkout-page">
-      {!order.book && <EmptyBagAfter orderId={order.sessionId} />}
+      {order.bag && <EmptyBagAfter orderId={order.sessionId} />}
       <p className="eyebrow">Order complete</p>
       <h1 className="display h-page">Thank you</h1>
       <p className="lede">Your practice payment went through.{order.book && " Your book is ready."}</p>

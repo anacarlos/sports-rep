@@ -5,7 +5,7 @@ import { stripe } from "./stripe";
 import { checkSupabase, supabaseTable } from "./supabase";
 
 export type OrderItem = { name: string; qty: number; pence: number };
-export type Order = { sessionId: string; userId: string | null; items: OrderItem[]; totalPence: number; currency: string; paidAt: string; /** Includes the PDF book. */ book: boolean };
+export type Order = { sessionId: string; userId: string | null; items: OrderItem[]; totalPence: number; currency: string; paidAt: string; /** Includes the PDF book. */ book: boolean; /** Paid for the whole bag. */ bag: boolean };
 
 const SESSION = /^cs_test_\w{10,240}$/;
 
@@ -29,6 +29,7 @@ export async function paidOrder(sessionId: string): Promise<Order | null> {
     currency: session.currency ?? "gbp",
     paidAt: new Date(session.created * 1000).toISOString(),
     book: session.metadata?.book === "yes",
+    bag: session.metadata?.bag === "yes",
   };
 }
 
