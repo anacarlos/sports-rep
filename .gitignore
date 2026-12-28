@@ -10,3 +10,6 @@ data/*.tmp
 
 # Clerk keyless-mode keys (development only)
 .clerk/
+
+# The PDF book is for sale: it's kept in a private Supabase bucket, never in this public repository
+/book/

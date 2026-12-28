@@ -6,7 +6,7 @@ import { SizeFinder, type SizeChart } from "./SizeFinder";
 import { radioKeys } from "@/lib/radioKeys";
 import { useShop } from "./ShopProvider";
 
-/** Colour, size and "Add to bag" from the design. The bag is a browser-only preview. */
+/** Colour, size and "Add to bag" from the design. The bag is kept in the browser. */
 export function ProductPurchase({ slug, name, price, colours, sizing }: {
   slug: string; name: string; price: number; colours: ColourName[];
   /** The piece's size chart and fit note, for "Find your size". */

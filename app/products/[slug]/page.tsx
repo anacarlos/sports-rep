@@ -97,7 +97,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
             <ul className="features">
               {p.features.map((f) => <li key={f}>{f}</li>)}
-              <li className="plain">Delivery and returns are confirmed at checkout.</li>
+              <li className="plain">Demo shop: payments are practice only and nothing is sent.</li>
             </ul>
             {info && (
               <div className="faq">

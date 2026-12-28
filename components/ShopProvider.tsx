@@ -1,10 +1,10 @@
 "use client";
 
-// Browser-side preview state: the bag, toasts and event sign-ups.
-// There is no checkout or booking backend yet, so everything here stays on this device
-// and the wording around it says so.
+// Browser-side state: the bag, toasts and event sign-ups, kept on this device.
+// Checkout sends the bag to Stripe in test mode (app/checkout/actions.ts). Events can't be booked yet.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { startCheckout } from "@/app/checkout/actions";
 import { getProduct, money } from "@/lib/catalog";
 import { Media } from "./Media";
 
@@ -15,6 +15,9 @@ type Shop = {
   bagCount: number;
   addToBag: (item: Omit<BagItem, "id" | "qty">) => void;
   removeFromBag: (id: string) => void;
+  clearBag: () => void;
+  /** True once the saved bag has been restored. */
+  ready: boolean;
   openBag: () => void;
   toast: (message: string) => void;
   entries: Record<string, number>;
@@ -63,11 +66,15 @@ export function ShopProvider({ children }: { children: React.ReactNode }) {
     setBag((b) => (b.some((x) => x.id === id) ? b.map((x) => (x.id === id ? { ...x, qty: x.qty + 1 } : x)) : [...b, { ...item, id, qty: 1 }]));
   }, []);
 
+  const clearBag = useCallback(() => setBag([]), []);
+
   const value: Shop = {
     bag,
     bagCount: bag.reduce((n, x) => n + x.qty, 0),
     addToBag,
     removeFromBag: (id) => setBag((b) => b.filter((x) => x.id !== id)),
+    clearBag,
+    ready: restored,
     openBag: () => setBagOpen(true),
     toast,
     entries,
@@ -88,6 +95,25 @@ function BagDrawer({ onClose }: { onClose: () => void }) {
   const { bag, removeFromBag } = useShop();
   const closeRef = useRef<HTMLButtonElement>(null);
   const total = bag.reduce((s, x) => s + (getProduct(x.slug)?.price ?? 0) * x.qty, 0);
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState("");
+
+  async function checkout() {
+    setOpening(true);
+    setError("");
+    const lines = bag.filter((x) => getProduct(x.slug)).map(({ slug, colour, size, qty }) => ({ slug, colour, size, qty }));
+    const res = await startCheckout(lines).catch(() => ({ error: "Sorry, the payment page couldn't be opened. Please try again in a moment." }));
+    if ("url" in res) return window.location.assign(res.url);
+    setError(res.error);
+    setOpening(false);
+  }
+
+  // Coming back with the browser's Back button can bring this page back exactly as it was left.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => e.persisted && setOpening(false);
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -129,9 +155,11 @@ function BagDrawer({ onClose }: { onClose: () => void }) {
               })}
             </ul>
             <div className="total-row"><span className="muted">Total</span><span style={{ fontWeight: 500 }}>{money(total)}</span></div>
+            {error && <p className="bag-error" role="alert">{error}</p>}
+            <button type="button" className="btn btn-ink btn-block" onClick={checkout} disabled={opening}>{opening ? "Opening secure checkout…" : "Checkout"}</button>
           </>
         )}
-        <p className="note" style={{ marginTop: "auto" }}>Checkout isn&apos;t open yet. Your bag is a preview saved on this device only.</p>
+        <p className="note" style={{ marginTop: "auto" }}>Podium is a demo shop: payments are practice only and nothing is sent. At checkout, use the test card 4242 4242 4242 4242 with any future date and any CVC, never a real card.</p>
       </aside>
     </>
   );

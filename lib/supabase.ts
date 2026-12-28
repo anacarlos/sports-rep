@@ -3,13 +3,18 @@
 export type Db = { endpoint: string; headers: Record<string, string> };
 
 /** The given table, or null when the Supabase settings aren't set. */
-export function supabaseTable(table: string): Db | null {
+export const supabaseTable = (table: string) => connect(`rest/v1/${table}`);
+
+/** A file in Supabase storage, as bucket/name. Null when the Supabase settings aren't set. */
+export const supabaseStorage = (path: string) => connect(`storage/v1/object/${path}`);
+
+function connect(path: string): Db | null {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
   const key = process.env.SUPABASE_SECRET_KEY?.trim();
   if (!url && !key) return null;
   if (!url || !key) throw new Error("Set both SUPABASE_URL and SUPABASE_SECRET_KEY, or neither.");
   return {
-    endpoint: `${url}/rest/v1/${table}`,
+    endpoint: `${url}/${path}`,
     // New secret keys go in `apikey` only; the older service_role key is a JWT and needs both.
     headers: { apikey: key, ...(key.startsWith("eyJ") && { Authorization: `Bearer ${key}` }) },
   };

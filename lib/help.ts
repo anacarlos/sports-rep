@@ -1,7 +1,8 @@
 import { AI_LIMITS } from "./aiAllowance";
+import { BOOK } from "./book";
 
 // Help centre content: one topic for every part of the site.
-// Keep answers honest about what's live (no checkout or bookings yet; accounts run on Clerk).
+// Keep answers honest about what's live (checkout is Stripe test mode; no bookings yet; accounts run on Clerk).
 
 export type HelpItem = { q: string; a: string; links?: [string, string][] };
 export type HelpTopic = { id: string; title: string; intro: string; items: HelpItem[] };
@@ -12,8 +13,8 @@ export const HELP: HelpTopic[] = [
     items: [
       { q: "What is Podium?", a: "Podium makes considered sportswear and runs small-field sports events: races, swims, rides, tennis and charity football. The site lets you browse the collection, find events, follow free workout plans and read honest reviews." },
       { q: "How do I find my way around?", a: "The header has links to the Collection, Events and Insights. The Guides menu holds the workout plans and a guide for every event. On a phone, the same links are in the menu button at the top right. The header stays at the top as you scroll.", links: [["Home", "/"]] },
-      { q: "What works today, and what's coming?", a: "You can browse, search, read and post reviews, download data, and follow the plans. You can also try the newsletter sign-up, which saves your details but sends no emails. You can create an account and sign in with Google, GitHub or email. Checkout, event booking and volunteering aren't open yet. Where you can try them, the site says clearly that nothing has been bought, booked or stored." },
-      { q: "How do I contact Podium?", a: "There's no support inbox yet, because orders and bookings aren't open. Contact details will appear here when they are." },
+      { q: "What works today, and what's coming?", a: "You can browse, search, read and post reviews, download data, and follow the plans. You can also try the newsletter sign-up, which saves your details but sends no emails. You can create an account and sign in with Google, GitHub or email. You can also try the checkout with a practice payment: no real money is taken and nothing is sent. Event booking and volunteering aren't open yet, and the site says so where you can try them." },
+      { q: "How do I contact Podium?", a: "There's no support inbox, because Podium is a demo: orders are practice only and bookings aren't open." },
     ],
   },
   {
@@ -23,8 +24,9 @@ export const HELP: HelpTopic[] = [
       { q: "How do I choose a size?", a: "Press Find your size on any piece's page and enter your measurements in centimetres: it suggests a size from that piece's chart and can select it for you. The Size guide below has the full chart, and reviews show whether people found it small, true to size or large." },
       { q: "What is it made of, and how do I wash it?", a: "Open Materials and care on the piece's page for the fabric and washing instructions." },
       { q: "What happens when I add something to my bag?", a: "It's saved in your browser on this device, so it's still there when you come back. Open the bag from the header to see the total or remove items." },
-      { q: "Can I check out?", a: "Not yet. Checkout isn't open, so nothing is charged and no order is placed. Your bag is a preview." },
-      { q: "What about delivery and returns?", a: "Delivery options and returns will be confirmed at checkout when it opens." },
+      { q: "Can I check out?", a: "Yes, as practice. Open your bag and press Checkout to go to a secure payment page run by Stripe, in test mode. Use the test card 4242 4242 4242 4242 with any future date and any CVC, and never a real card. No real money is taken and nothing is sent." },
+      { q: "What is the Podium book?", a: `${BOOK.title} is a ${BOOK.pages}-page PDF with a page for every event and every piece. It costs £${BOOK.price} as a practice payment, and you don't need an account. The download button appears straight after you pay. We don't send it by email, so save the file or bookmark that page.`, links: [["See the book", "/book"]] },
+      { q: "What about delivery and returns?", a: "Podium is a demo shop, so no clothing is delivered and there's nothing to return. The PDF book is a download." },
     ],
   },
   {
@@ -69,7 +71,7 @@ export const HELP: HelpTopic[] = [
     id: "insights", title: "Insights and downloads", intro: "The numbers behind the collection and events.",
     items: [
       { q: "What's on the Insights page?", a: "Revenue and pieces sold by month, pieces sold by category, how full each event is, and ratings. Every figure is worked out from the same catalogue and reviews you see on the site.", links: [["Open Insights", "/insights"]] },
-      { q: "Can I download the data?", a: "Yes. Use Export to CSV on the Collection, Events and Insights pages, or the links in the footer. The files open in Excel, Numbers or Google Sheets." },
+      { q: "Can I download the data?", a: "Yes. Use Export to CSV on the Collection and Events pages, or the CSV buttons on the Insights page. The files open in Excel, Numbers or Google Sheets." },
       { q: "Are the sales figures real?", a: "No. The sales figures are sample data used to show how the dashboard works. Ratings and reviews come from the reviews on the site." },
     ],
   },
@@ -85,7 +87,7 @@ export const HELP: HelpTopic[] = [
       { q: "Can I create an account?", a: "Yes: create one with Google, GitHub or your email address. Accounts are run by Clerk, our sign-in provider, which keeps your name, email address and profile picture. Your bag and noted entries still stay on your device for now.", links: [["Create an account", "/sign-up"], ["Sign in", "/sign-in"]] },
       { q: "How do I change my name or email, or sign out?", a: "Once you're signed in, click your profile picture in the top-right corner (or open the menu on a phone). Choose Account settings to change your first name, last name or email address, or Sign out to leave.", links: [["Account settings", "/account"]] },
       { q: "I forgot my password.", a: "If you signed up with Google or GitHub, there's no Podium password: use that account's own recovery. If you signed up with your email, choose Forgot password on the sign-in page." },
-      { q: "What's saved on this device?", a: "Your bag and the event entries you've noted are kept in your browser's local storage, only on this device. Nothing about them is sent to us." },
+      { q: "What's saved on this device?", a: "Your bag and the event entries you've noted are kept in your browser's local storage, only on this device. Your bag is only sent to us, and on to Stripe, when you press Checkout." },
       { q: "How do I clear what's saved?", a: "Remove items from your bag, or clear this site's data in your browser settings. That removes both your bag and your noted entries." },
     ],
   },
@@ -108,7 +110,7 @@ export const HELP: HelpTopic[] = [
   {
     id: "privacy", title: "Privacy and data", intro: "What we keep, and where.",
     items: [
-      { q: "What do you store about me?", a: "If you post a review: your name, rating, text and fit answer, which are public. If you subscribe to race-day notes: the first name, last name, email address and date, which are private and never shown on the site. No emails are sent, and the list may be cleared at any time. Both are kept in our database, hosted by Supabase. If you create an account: your name, email address and profile picture, kept by Clerk, our sign-in provider, with a copy in your Podium profile in our database (Supabase). Your bag and noted entries stay in your own browser." },
+      { q: "What do you store about me?", a: "If you post a review: your name, rating, text and fit answer, which are public. If you subscribe to race-day notes: the first name, last name, email address and date, which are private and never shown on the site. No emails are sent, and the list may be cleared at any time. Both are kept in our database, hosted by Supabase. If you create an account: your name, email address and profile picture, kept by Clerk, our sign-in provider, with a copy in your Podium profile in our database (Supabase). If you make a practice payment: what was in the order, the total, the date and, if you're signed in, your account's ID, kept in our database. Stripe, our payment provider, handles the email address and card details you type on its page, and we don't keep them. Until you check out, your bag stays in your own browser, and so do your noted entries." },
       { q: "Do you use tracking cookies?", a: "No. The site doesn't use advertising or tracking cookies." },
       { q: "Do you measure visits?", a: "Yes, with Umami, a privacy-friendly analytics tool. It counts page views, which pages are popular and roughly where visitors come from, without cookies and without collecting anything that identifies you." },
       { q: "How does the Kit Finder work?", a: "Answer seven quick questions about your sport, weather, experience, event, budget, size and colours. On the last, optional step you can tick extra needs, such as running hot, rain, pockets or sensitive skin, and describe anything else in your own words. Google Gemini then builds a kit from Podium's real collection, with an event and a training plan to match. If the AI is busy, our built-in kit guide picks instead, so you always get a result. Your answers are sent to Google to build the kit, so please don't include personal details in your notes. It can't give medical advice: for injuries or health conditions, check with a doctor or physiotherapist.", links: [["Try the Kit Finder", "/kit-finder"]] },

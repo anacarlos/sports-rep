@@ -381,7 +381,7 @@ function KitPage({ kit, answers, headingRef, onRestart }: { kit: KitResult; answ
             : kit.guideReason === "resting"
               ? "Our AI stylist has had a very busy day and is resting until tomorrow, so our kit guide chose these pieces using the same answers."
               : "Our AI stylist was busy, so our kit guide chose these pieces using the same answers."}{" "}
-          Checkout isn&apos;t open yet, so nothing is charged.
+          Podium is a demo shop, so payments are practice only.
         </p>
       </section>
     </div>
