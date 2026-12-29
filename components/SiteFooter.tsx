@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { CATEGORIES, SITE } from "@/lib/catalog";
+import { SITE } from "@/lib/catalog";
 import { LEGAL_DOCS } from "@/lib/legal";
+import { sportPages } from "@/lib/sportPages";
 import { Newsletter } from "./Newsletter";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
-  { title: "Shop", links: CATEGORIES.map((c) => ({ label: c, href: `/products?category=${c}` })) },
+  { title: "Shop", links: [{ label: "Collection", href: "/products" }, ...sportPages.map((s) => ({ label: s.name, href: `/sports/${s.slug}` }))] },
   {
     title: "Events",
     links: [
@@ -13,7 +14,17 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: "Charity football", href: "/events?sport=Football" },
     ],
   },
-  { title: "Explore", links: [{ label: "The Podium book", href: "/book" }, { label: "Workout plans", href: "/training" }, { label: "Locations", href: "/locations" }, { label: "Insights", href: "/insights" }, { label: "Volunteer", href: "/volunteer" }, { label: "Help", href: "/help" }, { label: "Sign in", href: "/sign-in" }, { label: "Search", href: "/search" }, { label: "Home", href: "/" }] },
+  {
+    title: "Guides",
+    links: [
+      { label: "Style guides", href: "/style-guides" },
+      { label: "Compare products", href: "/compare" },
+      { label: "Kit Finder", href: "/kit-finder" },
+      { label: "Workout plans", href: "/training" },
+      { label: "The Podium book", href: "/book" },
+    ],
+  },
+  { title: "Explore", links: [{ label: "Home", href: "/" }, { label: "Pricing", href: "/pricing" }, { label: "Locations", href: "/locations" }, { label: "Insights", href: "/insights" }, { label: "Volunteer", href: "/volunteer" }, { label: "Help", href: "/help" }, { label: "Search", href: "/search" }, { label: "Sign in", href: "/sign-in" }] },
 ];
 
 export function SiteFooter() {

@@ -8,9 +8,10 @@ import { JsonLd } from "@/components/JsonLd";
 import { Media } from "@/components/Media";
 import { PrepPlan } from "@/components/PrepPlan";
 import { Reviews } from "@/components/Reviews";
-import { eventDate, events, getEvent, INCLUDED, photoUrl, SCHEDULES, SITE } from "@/lib/catalog";
+import { eventDate, events, getEvent, INCLUDED, photoUrl, scheduleFor, SITE } from "@/lib/catalog";
 import { getFeedbackFor, summarise } from "@/lib/feedback";
-import { eventInfo, eventTimes, kitFor, PREP } from "@/lib/guides";
+import { eventInfo, eventTimes, kitFor, prepFor } from "@/lib/guides";
+import { outfitForEvent } from "@/lib/outfits";
 import { getRatings } from "@/lib/ratings";
 import { fitDescription, pageMeta } from "@/lib/seo";
 
@@ -37,6 +38,7 @@ export default async function EventPage({ params }: { params: Params }) {
   const { average, count } = summarise(await getFeedbackFor("event", e.slug));
   const info = eventInfo(e.slug);
   const kit = kitFor(e.slug);
+  const outfit = outfitForEvent(e.slug);
   const productRatings = await getRatings("product");
 
   return (
@@ -94,12 +96,12 @@ export default async function EventPage({ params }: { params: Params }) {
             <div>
               <h2 className="h-card" style={{ marginBottom: 12 }}>On the day</h2>
               <ol className="schedule">
-                {SCHEDULES[e.sport].map(([t, l]) => <li key={t}><time>{t}</time><span>{l}</span></li>)}
+                {scheduleFor(e).map(([t, l]) => <li key={t}><time>{t}</time><span>{l}</span></li>)}
               </ol>
             </div>
             <div>
               <h2 className="h-card" style={{ marginBottom: 16 }}>Included with entry</h2>
-              <ul className="included">{INCLUDED.map((i) => <li key={i}>{i}</li>)}</ul>
+              <ul className="included">{(e.included ?? INCLUDED).map((i) => <li key={i}>{i}</li>)}</ul>
             </div>
           </div>
           <EventEntry slug={e.slug} name={e.name} dateLong={d.long} price={e.price} per={e.per} capacity={e.capacity} sold={e.sold} unit={e.unit} />
@@ -119,7 +121,7 @@ export default async function EventPage({ params }: { params: Params }) {
               </dl>
             </div>
           )}
-          <PrepPlan date={e.date} phases={PREP[e.sport]} />
+          <PrepPlan date={e.date} phases={prepFor(e)} />
           {info && (
             <div>
               <h2 className="h-card" style={{ marginBottom: 12 }}>Questions</h2>
@@ -138,7 +140,7 @@ export default async function EventPage({ params }: { params: Params }) {
         <section className="wrap section" aria-labelledby="kit-title" style={{ paddingBottom: 0 }}>
           <div className="head-row" data-reveal="">
             <div><p className="eyebrow">Kit for the day</p><h2 id="kit-title" className="display h-section">What we&apos;d wear</h2></div>
-            <Link href="/products" className="btn btn-ghost">View all pieces</Link>
+            <Link href={outfit ? `/style-guides/${outfit.slug}` : "/products"} className="btn btn-ghost">{outfit ? "Read the full guide" : "View all pieces"}</Link>
           </div>
           <div className="grid-products" data-reveal="">
             {kit.map((p) => <ProductCard key={p.slug} product={p} rating={productRatings[p.slug]} />)}

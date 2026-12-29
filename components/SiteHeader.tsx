@@ -28,12 +28,13 @@ const GUIDES = [
   {
     title: "Event guides",
     all: { href: "/events", label: "All events" },
-    links: [...events].sort((a, b) => a.date.localeCompare(b.date)).map((e) => ({ href: `/events/${e.slug}#plan`, label: e.name, note: `Getting there, prep and FAQs · ${e.city}` })),
+    links: [...events].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6).map((e) => ({ href: `/events/${e.slug}#plan`, label: e.name, note: `Getting there, prep and FAQs · ${e.city}` })),
   },
 ];
 
 /** Extra links shown under the Guides columns. */
 const MORE = [
+  { href: "/style-guides", label: "Style guides", note: "What to wear, and which piece to choose" },
   { href: "/kit-finder", label: "Kit Finder", note: "Seven questions, a kit styled by AI" },
   { href: "/locations", label: "Locations", note: "Where events happen" },
   { href: "/volunteer", label: "Volunteer", note: "Help out at an event" },
@@ -164,7 +165,7 @@ export function SiteHeader() {
               <Link key={n.href} href={n.href} aria-current={(n.href === "/" ? pathname === "/" : active(n.href)) ? "page" : undefined}>{n.label}</Link>
             ))}
             <MobileGuides pathname={pathname} onNavigate={() => setMenuOpen(false)} />
-            {[...NAV_AFTER, { href: "/kit-finder", label: "Kit Finder" }, { href: "/locations", label: "Locations" }, { href: "/volunteer", label: "Volunteer" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }].map(navLink)}
+            {[...NAV_AFTER, { href: "/style-guides", label: "Style guides" }, { href: "/kit-finder", label: "Kit Finder" }, { href: "/locations", label: "Locations" }, { href: "/volunteer", label: "Volunteer" }, { href: "/help", label: "Help" }, { href: "/search", label: "Search" }].map(navLink)}
             <Show when="signed-out">{navLink({ href: "/sign-in", label: "Sign in" })}</Show>
             <Show when="signed-in">
               {username && navLink({ href: `/u/${username}`, label: "My profile" })}
@@ -218,7 +219,7 @@ function GuidesMenu({ pathname }: { pathname: string }) {
     >
       <button
         ref={btnRef} type="button" className="nav-drop-btn" aria-expanded={open} aria-controls={panelId}
-        data-current={["/training", "/kit-finder", "/locations", "/volunteer", "/help"].some((p) => pathname.startsWith(p)) || undefined} onClick={() => setOpen((o) => !o)}
+        data-current={["/training", "/style-guides", "/sports", "/compare", "/kit-finder", "/locations", "/volunteer", "/help"].some((p) => pathname.startsWith(p)) || undefined} onClick={() => setOpen((o) => !o)}
       >
         Guides <Chevron />
       </button>

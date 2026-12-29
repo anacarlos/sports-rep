@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AskLink } from "@/components/AskPodium";
 import { EventCard } from "@/components/Cards";
+import { CompareLinks, OutfitCard } from "@/components/GuideParts";
 import { JsonLd } from "@/components/JsonLd";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { Media } from "@/components/Media";
@@ -10,8 +11,11 @@ import { ProductPurchase } from "@/components/ProductPurchase";
 import { Reviews } from "@/components/Reviews";
 import { Stars } from "@/components/Stars";
 import { getProduct, money, photoUrl, products, SITE } from "@/lib/catalog";
+import { comparisonsWith } from "@/lib/comparisons";
 import { getFeedbackFor, summarise } from "@/lib/feedback";
 import { eventsFor, pieceInfo } from "@/lib/guides";
+import { outfitsWith } from "@/lib/outfits";
+import { sportPageFor } from "@/lib/sportPages";
 import { fitDescription, pageMeta } from "@/lib/seo";
 
 type Params = Promise<{ slug: string }>;
@@ -44,6 +48,9 @@ export default async function ProductPage({ params }: { params: Params }) {
   const { average, count } = summarise(reviews);
   const info = pieceInfo(p.slug);
   const wearAt = eventsFor(p.slug);
+  const outfits = outfitsWith(p.slug).slice(0, 3);
+  const compare = comparisonsWith(p.slug);
+  const sport = sportPageFor(p.category);
 
   return (
     <>
@@ -70,7 +77,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         <nav aria-label="Breadcrumb">
           <ol className="crumbs">
             <li><Link href="/products">Collection</Link></li>
-            <li><Link href={`/products?category=${p.category}`}>{p.category}</Link></li>
+            <li><Link href={sport ? `/sports/${sport.slug}` : `/products?category=${p.category}`}>{sport?.name ?? p.category}</Link></li>
             <li aria-current="page">{p.name}</li>
           </ol>
         </nav>
@@ -139,6 +146,19 @@ export default async function ProductPage({ params }: { params: Params }) {
           <div className="grid-events" data-reveal="">
             {wearAt.map((e) => <EventCard key={e.slug} event={e} />)}
           </div>
+        </section>
+      )}
+
+      {outfits.length > 0 && (
+        <section className="wrap section" aria-labelledby="outfits-title" style={{ paddingBottom: 0 }}>
+          <div className="head-row" data-reveal="">
+            <div><p className="eyebrow">Style guides</p><h2 id="outfits-title" className="display h-section">How to wear it</h2></div>
+            <Link href="/style-guides" className="btn btn-ghost">All style guides</Link>
+          </div>
+          <div className="grid-events" data-reveal="">
+            {outfits.map((o) => <OutfitCard key={o.slug} outfit={o} />)}
+          </div>
+          {compare.length > 0 && <div className="guide-more"><h2 className="h-card">Compare it</h2><CompareLinks items={compare} /></div>}
         </section>
       )}
 

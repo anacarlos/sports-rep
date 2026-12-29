@@ -18,7 +18,7 @@ const REGION_NAME: Record<string, string> = {
   TLE: "Yorkshire & Humber",
 };
 
-export const metadata: Metadata = pageMeta({ title: "Event Locations: Brighton, London, Bath & More", path: "/locations", description: "Where Podium events happen: Brighton, Keswick, London, Bristol, Bath and Manchester. Venues, event dates, maps and how to get there." });
+export const metadata: Metadata = pageMeta({ title: "Event Locations: Brighton, London, Bath & More", path: "/locations", description: "Where Podium events happen: Brighton, Keswick, London, Bristol, Bath, Manchester, York and Birmingham. Venues, event dates, maps and how to get there." });
 
 export default function LocationsPage() {
   const eventCount = locations.reduce((n, l) => n + l.events.length, 0);

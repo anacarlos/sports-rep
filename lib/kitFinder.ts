@@ -38,9 +38,9 @@ const SPORT_PIECES: Record<string, string[]> = {
   trail: ["ridge-trail-shell", "contour-tight", "stride-long-sleeve"],
   tennis: ["baseline-court-polo", "rally-pleated-skirt", "rest-day-crew"],
   swimming: ["tidal-swim-suit", "rest-day-crew", "drift-packable-vest"],
-  cycling: ["cadence-cycling-jersey", "drift-packable-vest", "rest-day-crew"],
-  football: ["contour-tight", "ease-short-5", "rest-day-crew"],
-  gym: ["contour-tight", "ease-short-5", "rest-day-crew"],
+  cycling: ["cadence-cycling-jersey", "long-mile-bib-short", "gust-wind-jacket"],
+  football: ["tempo-training-tee", "ease-short-5", "contour-tight"],
+  gym: ["contour-tight", "tempo-training-tee", "sunday-zip-hoodie"],
   hiking: ["ridge-trail-shell", "stride-long-sleeve", "drift-packable-vest"],
 };
 const SPORT_EVENT: Record<string, string> = {
@@ -65,7 +65,7 @@ const NEED_ADDS: Record<string, string> = {
   "feel-cold": "drift-packable-vest", rain: "ridge-trail-shell", dark: "stride-long-sleeve",
   coverage: "contour-tight", packable: "drift-packable-vest", after: "rest-day-crew",
 };
-const LAYERS = ["ridge-trail-shell", "drift-packable-vest"];
+const LAYERS = ["ridge-trail-shell", "drift-packable-vest", "gust-wind-jacket", "sunday-zip-hoodie"];
 
 const needLabels = (a: Answers) => NEEDS.filter((n) => a.needs.includes(n.value)).map((n) => n.label.toLowerCase());
 

@@ -6,6 +6,9 @@ import { BOOK } from "./book";
 import { kitFor } from "./guides";
 import { HELP } from "./help";
 import { locations } from "./locations";
+import { comparisons } from "./comparisons";
+import { outfits } from "./outfits";
+import { sportPages } from "./sportPages";
 import { plans } from "./training";
 
 /** Longest message a visitor can send, in characters. */
@@ -40,7 +43,10 @@ function knowledge() {
 - /products The whole collection. By sport: ${CATEGORIES.map((c) => `/products?category=${c}`).join(", ")}. Cheapest first: /products?sort=price-asc
 - /events Every event. By sport: ${SPORTS.map((x) => `/events?sport=${x}`).join(", ")}. By city: ${CITIES.map((c) => `/events?city=${encodeURIComponent(c)}`).join(", ")}
 - /kit-finder Kit Finder: a seven-question quiz plus optional extra needs (running hot, rain, pockets, sensitive skin and more), then an AI-styled kit from the collection. Suggest it when someone wants a full outfit picked for them.
-- /book The Podium book: ${BOOK.title}, a ${BOOK.pages}-page PDF with a page for every event and piece, ${money(BOOK.price)}. No account needed; it downloads straight after a practice payment.
+- /style-guides What-to-wear guides: ${outfits.map((o) => `${o.name} /style-guides/${o.slug}`).join(", ")}
+- /compare Side-by-side comparisons of two pieces: ${comparisons.map((c) => `/compare/${c.slug}`).join(", ")}
+- One page per sport: ${sportPages.map((s) => `${s.name} /sports/${s.slug}`).join(", ")}
+- /book The Podium book: ${BOOK.title}, a ${BOOK.pages}-page PDF covering our first ten pieces and six 2027 events (newer ones aren't in it), ${money(BOOK.price)}. No account needed; it downloads straight after a practice payment.
 - /pricing The Free and Pro plans: how many chat questions a day each one gives. Signed-in people can upgrade there, as a practice subscription, and cancel in /account.
 - /training Free training plans: /training?sport=Running, /training?sport=Swimming, /training?sport=Hiking
 - /locations Where events happen, with a map and travel tips
