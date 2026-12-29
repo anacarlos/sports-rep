@@ -6,7 +6,7 @@ import { addFavorite, FAV_MAX, listFavorites, removeFavorite } from "./favorites
 import { myProfile, type Role } from "./profiles";
 import type { Tier } from "./tiers";
 
-export type Me = { role: Role; tier: Tier; username: string | null; favorites: string[] };
+export type Me = { role: Role; tier: Tier; /** Pays for Pro through Stripe. */ subscribed: boolean; username: string | null; favorites: string[] };
 
 /**
  * Called from the browser right after sign-in (and when the account changes): makes or updates
@@ -21,7 +21,7 @@ export async function syncMyProfile(): Promise<Me | null> {
       console.error("Favourites: loading failed:", err);
       return [];
     });
-    return { role: profile.role, tier: profile.tier, username: profile.username, favorites };
+    return { role: profile.role, tier: profile.tier, subscribed: !!profile.stripe_subscription_id, username: profile.username, favorites };
   } catch (err) {
     console.error("Profiles: saving the profile failed:", err);
     return null;

@@ -26,7 +26,7 @@ const PLANS: { tier: Tier; price: number; per: string; text: string; asks: numbe
 const FAQ = [
   { q: "What counts as a question?", a: "Each message you send in the chat, including follow-ups. If the assistant can\u2019t answer, that one isn\u2019t counted." },
   { q: "When do I get more?", a: "Your questions reset every night at midnight UTC. Unused ones don\u2019t carry over." },
-  { q: "Can I subscribe to Pro now?", a: "Not yet. Payments for Pro aren\u2019t open, so nothing on this page can charge you." },
+  { q: "Can I cancel?", a: "Yes, any time, from Account settings. You keep Pro until the end of the month you\u2019ve paid for, then go back to Free." },
 ];
 
 export default function PricingPage() {
@@ -52,6 +52,8 @@ export default function PricingPage() {
           </li>
         ))}
       </ul>
+
+      <p className="note plan-note">Podium is a demo shop, so Pro is a practice subscription. Use the test card 4242 4242 4242 4242 with any future date and any CVC, never a real card.</p>
 
       <h2 className="display h-section plan-faq-title">Good to know</h2>
       <dl className="plan-faq">

@@ -20,6 +20,11 @@ export function useTier() {
   return useContext(MeContext).me?.tier ?? null;
 }
 
+/** True when the signed-in person pays for Pro through Stripe, so there's a plan to manage. */
+export function useSubscribed() {
+  return useContext(MeContext).me?.subscribed ?? false;
+}
+
 /** The signed-in person's username, for links to their public profile. */
 export function useUsername() {
   return useContext(MeContext).me?.username ?? null;

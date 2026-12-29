@@ -20,7 +20,7 @@ export async function paidOrder(sessionId: string): Promise<Order | null> {
     if ((err as { code?: string }).code === "resource_missing") return null;
     throw err;
   }
-  if (session.payment_status !== "paid") return null;
+  if (session.mode !== "payment" || session.payment_status !== "paid") return null; // Pro subscriptions aren't orders
   return {
     sessionId: session.id,
     userId: session.client_reference_id,

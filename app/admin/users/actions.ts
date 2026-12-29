@@ -55,7 +55,10 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
       changes.last_name = values.last;
     }
     if (values.role !== current.role && isRole(values.role)) changes.role = values.role;
-    if (values.tier !== current.tier && isTier(values.tier)) changes.tier = values.tier;
+    if (values.tier !== current.tier && isTier(values.tier)) {
+      changes.tier = values.tier;
+      changes.pro_ends_at = null; // an old end date mustn't undo this
+    }
     if (Object.keys(changes).length === 0) return { status: "success", message: "Nothing to change.", done: Date.now() };
 
     await updateProfile(id, changes);

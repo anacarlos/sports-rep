@@ -101,7 +101,7 @@ function ProfileRow({ row, isMe, isOnlyAdmin }: { row: Profile; isMe: boolean; i
               {err.tier && <p id={`${uid}-tier-err`} className="field-error">{err.tier}</p>}
             </div>
           </div>
-          <p className="muted profile-hint">A new name is also saved to their sign-in account, so it shows everywhere.</p>
+          <p className="muted profile-hint">A new name is also saved to their sign-in account, so it shows everywhere.{row.stripe_subscription_id && " This person pays for Pro through Stripe: changing the plan here doesn't cancel their subscription."}</p>
           <div className="admin-actions profile-form-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setEditing(false)}>Cancel</button>
             <button type="submit" className="btn btn-ink" disabled={saving}>{saving ? "Saving…" : "Save"}</button>

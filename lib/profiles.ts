@@ -13,6 +13,8 @@ export type Profile = {
   username: string | null; bio: string | null; location: string | null; sports: string[];
   website: string | null; instagram: string | null; tiktok: string | null; x: string | null; youtube: string | null; strava: string | null;
   is_public: boolean;
+  /** Their Pro subscription in Stripe, and when it ends if they've cancelled. */
+  stripe_customer_id: string | null; stripe_subscription_id: string | null; pro_ends_at: string | null;
 };
 /** What anyone can see on /u/<username>: no email, role or plan. (`id` is only used on the server, to spot the owner.) */
 export type PublicProfile = Pick<Profile,
@@ -21,6 +23,9 @@ export type PublicProfile = Pick<Profile,
 type ClerkUser = NonNullable<Awaited<ReturnType<typeof currentUser>>>;
 
 const cut = (s: string | null | undefined, max: number) => (s ? s.trim().slice(0, max) || null : null);
+
+/** A cancelled Pro plan ends on its date, even if Stripe's message about it never arrives. */
+const withPlan = (p: Profile): Profile => (p.tier === "pro" && p.pro_ends_at && Date.parse(p.pro_ends_at) <= Date.now() ? { ...p, tier: "free" } : p);
 
 /**
  * Auto-profile: creates the signed-in user's profile the first time, and afterwards refreshes
@@ -43,7 +48,7 @@ export async function ensureProfile(user: ClerkUser): Promise<Profile> {
     }),
   }));
   const [profile] = (await res.json()) as Profile[];
-  return profile.username ? profile : giveUsername(profile);
+  return withPlan(profile.username ? profile : await giveUsername(profile));
 }
 
 /** A starting username from the person's name or email, like "ana_carlos". */
@@ -141,10 +146,10 @@ function profilesTable() {
 export async function listProfiles(): Promise<Profile[]> {
   const db = profilesTable();
   const res = await checkSupabase(await fetch(`${db.endpoint}?select=*&order=created_at.desc,id`, { cache: "no-store", headers: db.headers }));
-  return res.json();
+  return ((await res.json()) as Profile[]).map(withPlan);
 }
 
-export type ProfileChanges = { first_name?: string; last_name?: string; role?: Role; tier?: Tier };
+export type ProfileChanges = { first_name?: string; last_name?: string; role?: Role; tier?: Tier; pro_ends_at?: string | null };
 
 /** Changes one person's name, role and/or plan. Returns false when there's no such profile. */
 export async function updateProfile(id: string, changes: ProfileChanges): Promise<boolean> {
@@ -157,10 +162,20 @@ export async function updateProfile(id: string, changes: ProfileChanges): Promis
   return ((await res.json()) as unknown[]).length > 0;
 }
 
+/** Saves what Stripe says about someone's subscription (see lib/subscription.ts). */
+export async function saveSubscription(id: string, s: Partial<Pick<Profile, "tier" | "stripe_customer_id" | "stripe_subscription_id" | "pro_ends_at">>) {
+  const db = profilesTable();
+  await checkSupabase(await fetch(`${db.endpoint}?id=eq.${encodeURIComponent(id)}`, {
+    method: "PATCH", cache: "no-store",
+    headers: { ...db.headers, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ ...s, updated_at: new Date().toISOString() }),
+  }));
+}
+
 /** One profile by id, or null. */
 export async function getProfile(id: string): Promise<Profile | null> {
   const db = profilesTable();
   const res = await checkSupabase(await fetch(`${db.endpoint}?id=eq.${encodeURIComponent(id)}&select=*`, { cache: "no-store", headers: db.headers }));
   const [p] = (await res.json()) as Profile[];
-  return p ?? null;
+  return p ? withPlan(p) : null;
 }

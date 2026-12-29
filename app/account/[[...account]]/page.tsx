@@ -3,14 +3,24 @@ import { UserProfile } from "@clerk/nextjs";
 import { PlanBox } from "@/components/PlanBox";
 import { PublicProfileForm } from "@/components/PublicProfileForm";
 import { chatAllowance } from "@/lib/aiLimits";
-import { myProfile } from "@/lib/profiles";
+import { getProfile, myProfile } from "@/lib/profiles";
+import { syncSubscription } from "@/lib/subscription";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({ title: "Account Settings", index: false, description: "Manage your Podium account: edit your public profile, name, email address, profile picture and sign-in options." });
 
 // Signed-out visitors are sent to /sign-in first (see proxy.ts).
 export default async function AccountPage() {
-  const me = await myProfile().catch((err) => { console.error("Account: loading the profile failed:", err); return null; });
+  let me = await myProfile().catch((err) => { console.error("Account: loading the profile failed:", err); return null; });
+  // Stripe's "Manage plan" page comes back here, so pick up any change straight away.
+  if (me?.stripe_subscription_id) {
+    try {
+      await syncSubscription(me.stripe_subscription_id);
+      me = (await getProfile(me.id)) ?? me;
+    } catch (err) {
+      console.error("Account: checking the subscription failed:", err);
+    }
+  }
   const plan = me && (await chatAllowance({ id: `u-${me.id}`, tier: me.tier }));
 
   return (
@@ -19,7 +29,7 @@ export default async function AccountPage() {
       <h1 className="display account-title">Account settings</h1>
       <p className="muted account-intro">Edit your public profile below. Further down, change your name, email address, profile picture or how you sign in.</p>
 
-      {plan && <PlanBox plan={plan} />}
+      {me && plan && <PlanBox plan={plan} subscribed={!!me.stripe_subscription_id} endsAt={me.pro_ends_at} />}
 
       <div id="public-profile" className="account-section">
         {me ? (

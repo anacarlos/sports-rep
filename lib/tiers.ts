@@ -5,5 +5,5 @@ export type Tier = "free" | "pro";
 export const TIER_LABEL: Record<Tier, string> = { free: "Free", pro: "Pro" };
 export const isTier = (t: unknown): t is Tier => t === "free" || t === "pro";
 
-/** Monthly price of Pro, in pounds. Nothing charges it yet: the pricing page only shows it. */
+/** Monthly price of Pro, in pounds. Change it here; Stripe gets a matching price by itself. People already subscribed keep theirs. */
 export const PRO_PRICE = 5;
