@@ -4,6 +4,7 @@ import { useState } from "react";
 import { buyNow } from "@/app/checkout/actions";
 import { COLOURS, money, SIZES, type ColourName } from "@/lib/catalog";
 import { BuyNow } from "./BuyNow";
+import { LegalNote } from "./LegalNote";
 import { SizeFinder, type SizeChart } from "./SizeFinder";
 import { radioKeys } from "@/lib/radioKeys";
 import { useShop } from "./ShopProvider";
@@ -45,6 +46,7 @@ export function ProductPurchase({ slug, name, price, colours, sizing }: {
         Add to bag — {money(price)}
       </button>
       <BuyNow className="btn btn-line btn-block" label="Buy now" start={() => buyNow({ slug, colour: colours[colour], size, qty: 1 })} />
+      <LegalNote action="paying" refunds />
     </>
   );
 }

@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import Link from "next/link";
 import { startCheckout } from "@/app/checkout/actions";
 import { getProduct, money } from "@/lib/catalog";
+import { LegalNote } from "./LegalNote";
 import { Media } from "./Media";
 
 export type BagItem = { id: string; slug: string; colour: string; size: string; qty: number };
@@ -157,6 +158,7 @@ function BagDrawer({ onClose }: { onClose: () => void }) {
             <div className="total-row"><span className="muted">Total</span><span style={{ fontWeight: 500 }}>{money(total)}</span></div>
             {error && <p className="bag-error" role="alert">{error}</p>}
             <button type="button" className="btn btn-ink btn-block" onClick={checkout} disabled={opening}>{opening ? "Opening secure checkout…" : "Checkout"}</button>
+            <LegalNote action="paying" refunds />
           </>
         )}
         <p className="note" style={{ marginTop: "auto" }}>Podium is a demo shop: payments are practice only and nothing is sent. At checkout, use the test card 4242 4242 4242 4242 with any future date and any CVC, never a real card.</p>

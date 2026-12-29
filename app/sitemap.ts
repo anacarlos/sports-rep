@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { events, products, SITE } from "@/lib/catalog";
+import { LEGAL_DOCS } from "@/lib/legal";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -15,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE.url}/volunteer`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE.url}/help`, lastModified: now, changeFrequency: "monthly", priority: 0.5 },
     { url: `${SITE.url}/insights`, lastModified: now, changeFrequency: "daily", priority: 0.5 },
+    ...LEGAL_DOCS.map((d) => ({ url: `${SITE.url}${d.path}`, lastModified: now, changeFrequency: "yearly" as const, priority: 0.2 })),
     ...products.map((p) => ({ url: `${SITE.url}/products/${p.slug}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 })),
     ...events.map((e) => ({ url: `${SITE.url}/events/${e.slug}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 })),
   ];

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES, SITE } from "@/lib/catalog";
+import { LEGAL_DOCS } from "@/lib/legal";
 import { Newsletter } from "./Newsletter";
 
 const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
@@ -41,6 +42,9 @@ export function SiteFooter() {
           </div>
           <div className="footer-bottom">
             <span>© 2026 {SITE.wordmark}</span>
+            <nav className="footer-legal" aria-label="Legal">
+              {LEGAL_DOCS.map((d) => <Link key={d.path} href={d.path}>{d.label}</Link>)}
+            </nav>
             <span>Demo content: products, events and sales figures are illustrative.</span>
           </div>
         </div>

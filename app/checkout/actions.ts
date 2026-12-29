@@ -1,6 +1,6 @@
 "use server";
 
-import { getProduct, photoUrl, SIZES } from "@/lib/catalog";
+import { getProduct, photoUrl, SITE, SIZES } from "@/lib/catalog";
 import { openPayment, type CheckoutResult } from "@/lib/payment";
 
 export type CheckoutLine = { slug: string; colour: string; size: string; qty: number };
@@ -35,7 +35,7 @@ async function payFor(lines: CheckoutLine[], bag: boolean): Promise<CheckoutResu
 
   return openPayment({
     items,
-    note: "Podium is a demo shop: this is a practice payment and nothing will be sent. Use the test card 4242 4242 4242 4242, never a real one.",
+    note: `Podium is a demo shop: this is a practice payment and nothing will be sent. Use the test card 4242 4242 4242 4242, never a real one. By paying, you agree to our [terms](${SITE.url}/terms) and [refund policy](${SITE.url}/refunds).`,
     cancelPath: bag ? "/checkout/cancelled" : `/products/${lines[0].slug}`,
     bag,
   });

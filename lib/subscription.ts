@@ -69,7 +69,7 @@ export async function openProCheckout(me: Profile): Promise<CheckoutResult> {
       client_reference_id: me.id,
       subscription_data: { metadata: { user_id: me.id } }, // how the webhook knows whose plan to change
       ...(me.stripe_customer_id && { customer: me.stripe_customer_id }),
-      custom_text: { submit: { message: "Podium is a demo shop: this is a practice subscription. Use the test card 4242 4242 4242 4242, never a real one." } },
+      custom_text: { submit: { message: `Podium is a demo shop: this is a practice subscription. Use the test card 4242 4242 4242 4242, never a real one. It renews monthly until you cancel in Account settings. By subscribing, you agree to our [terms](${SITE.url}/terms) and [refund policy](${SITE.url}/refunds).` } },
       success_url: `${SITE.url}/pricing/welcome?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE.url}/pricing`,
     });

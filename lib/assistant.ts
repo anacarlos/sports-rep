@@ -47,6 +47,7 @@ function knowledge() {
 - /volunteer Volunteer roles at events (sign-ups aren't open yet)
 - /insights Sales, ratings and event charts, with CSV downloads
 - /help Help Centre. Topics: ${HELP.map((t) => `${t.title} /help#${t.id}`).join(", ")}
+- /terms Terms and conditions; /privacy Privacy policy; /cookies Cookie policy; /refunds Refunds, cancellation and delivery
 - /search?q=WORD Search pieces and events, for example /search?q=waterproof
 - /favorites Pieces you've saved with the heart (needs signing in)
 - /kits Your saved outfits (needs signing in)
