@@ -4,12 +4,13 @@ import { revalidatePath } from "next/cache";
 import { getProduct } from "./catalog";
 import { addFavorite, FAV_MAX, listFavorites, removeFavorite } from "./favorites";
 import { myProfile, type Role } from "./profiles";
+import type { Tier } from "./tiers";
 
-export type Me = { role: Role; username: string | null; favorites: string[] };
+export type Me = { role: Role; tier: Tier; username: string | null; favorites: string[] };
 
 /**
  * Called from the browser right after sign-in (and when the account changes): makes or updates
- * the signed-in user's profile and returns their role, username and favourite products.
+ * the signed-in user's profile and returns their role, plan, username and favourite products.
  * Returns null when nobody is signed in.
  */
 export async function syncMyProfile(): Promise<Me | null> {
@@ -20,7 +21,7 @@ export async function syncMyProfile(): Promise<Me | null> {
       console.error("Favourites: loading failed:", err);
       return [];
     });
-    return { role: profile.role, username: profile.username, favorites };
+    return { role: profile.role, tier: profile.tier, username: profile.username, favorites };
   } catch (err) {
     console.error("Profiles: saving the profile failed:", err);
     return null;

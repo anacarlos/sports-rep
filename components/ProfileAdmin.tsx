@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { saveProfile, type ProfileState } from "@/app/admin/users/actions";
 import type { Profile, Role } from "@/lib/profiles";
+import { TIER_LABEL, type Tier } from "@/lib/tiers";
 
 const idle: ProfileState = { status: "idle" };
 const joined = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London" });
@@ -14,21 +15,22 @@ const fullName = (p: Profile) => [p.first_name, p.last_name].filter(Boolean).joi
 export function ProfileAdmin({ rows, meId }: { rows: Profile[]; meId: string }) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const shown = q ? rows.filter((r) => `${fullName(r)} ${r.email ?? ""} ${r.username ?? ""} ${r.role}`.toLowerCase().includes(q)) : rows;
+  const shown = q ? rows.filter((r) => `${fullName(r)} ${r.email ?? ""} ${r.username ?? ""} ${r.role} ${r.tier}`.toLowerCase().includes(q)) : rows;
   const admins = rows.filter((r) => r.role === "admin").length;
+  const pros = rows.filter((r) => r.tier === "pro").length;
 
   return (
     <div className="admin-body">
       <p className="muted admin-intro">
-        Everyone who has signed in gets a profile automatically. Click Edit to change someone&rsquo;s name or role. Admins can open the admin pages; users can&rsquo;t. Emails and pictures come from each person&rsquo;s sign-in account.
+        Everyone who has signed in gets a profile automatically. Click Edit to change someone&rsquo;s name, role or plan. Admins can open the admin pages; users can&rsquo;t. Pro plans get more chat questions a day. Emails and pictures come from each person&rsquo;s sign-in account.
       </p>
 
       <div className="admin-tools">
         <p className="admin-count" aria-live="polite">
-          {q ? `${shown.length} of ${rows.length}` : rows.length} {rows.length === 1 ? "profile" : "profiles"} · {admins} {admins === 1 ? "admin" : "admins"}
+          {q ? `${shown.length} of ${rows.length}` : rows.length} {rows.length === 1 ? "profile" : "profiles"} · {admins} {admins === 1 ? "admin" : "admins"} · {pros} on Pro
         </p>
-        <label htmlFor="profile-search" className="sr-only">Search by name, username, email or role</label>
-        <input id="profile-search" type="search" className="field-input admin-search" placeholder="Search by name, username, email or role" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <label htmlFor="profile-search" className="sr-only">Search by name, username, email, role or plan</label>
+        <input id="profile-search" type="search" className="field-input admin-search" placeholder="Search by name, email, role or plan" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
 
       {shown.length === 0 ? (
@@ -36,7 +38,7 @@ export function ProfileAdmin({ rows, meId }: { rows: Profile[]; meId: string }) 
       ) : (
         <ul className="admin-list">
           <li className="admin-row profile-row admin-row-head" aria-hidden="true">
-            <span>Name</span><span>Email</span><span>Joined</span><span>Role</span>
+            <span>Name</span><span>Email</span><span>Joined</span><span>Role and plan</span>
           </li>
           {shown.map((r) => <ProfileRow key={r.id} row={r} isMe={r.id === meId} isOnlyAdmin={admins === 1 && r.role === "admin"} />)}
         </ul>
@@ -54,7 +56,7 @@ function ProfileRow({ row, isMe, isOnlyAdmin }: { row: Profile; isMe: boolean; i
   useEffect(() => { if (state.status === "success") setEditing(false); }, [state]);
 
   if (editing) {
-    const v = state.status === "error" && state.values ? state.values : { first: row.first_name ?? "", last: row.last_name ?? "", role: row.role };
+    const v = state.status === "error" && state.values ? state.values : { first: row.first_name ?? "", last: row.last_name ?? "", role: row.role, tier: row.tier };
     const err = state.status === "error" ? state.errors ?? {} : {};
     const uid = `p-${row.id}`;
     return (
@@ -88,6 +90,16 @@ function ProfileRow({ row, isMe, isOnlyAdmin }: { row: Profile; isMe: boolean; i
               </select>
               {err.role && <p id={`${uid}-role-err`} className="field-error">{err.role}</p>}
             </div>
+            <div>
+              <label htmlFor={`${uid}-tier`} className="admin-label">Plan</label>
+              <select
+                id={`${uid}-tier`} name="tier" className="field-input" defaultValue={v.tier}
+                aria-invalid={!!err.tier} aria-describedby={err.tier ? `${uid}-tier-err` : undefined}
+              >
+                {(Object.keys(TIER_LABEL) as Tier[]).map((t) => <option key={t} value={t}>{TIER_LABEL[t]}</option>)}
+              </select>
+              {err.tier && <p id={`${uid}-tier-err`} className="field-error">{err.tier}</p>}
+            </div>
           </div>
           <p className="muted profile-hint">A new name is also saved to their sign-in account, so it shows everywhere.</p>
           <div className="admin-actions profile-form-actions">
@@ -116,6 +128,7 @@ function ProfileRow({ row, isMe, isOnlyAdmin }: { row: Profile; isMe: boolean; i
       <span className="muted">{joined.format(new Date(row.created_at))}</span>
       <span className="profile-role">
         <span className={`profile-badge${row.role === "admin" ? " is-admin" : ""}`}>{ROLE_LABEL[row.role]}</span>
+        <span className={`profile-badge${row.tier === "pro" ? " is-pro" : ""}`}>{TIER_LABEL[row.tier]}</span>
         <button type="button" className="btn btn-sm" onClick={() => setEditing(true)} aria-label={`Edit ${name}`}>Edit</button>
       </span>
       {state.status === "success" && state.message && <p className="admin-ok admin-row-msg" role="status">{state.message}</p>}

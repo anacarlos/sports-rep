@@ -3,7 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { AdminTabs } from "@/components/AdminTabs";
 import { checkAdmin } from "@/lib/adminAccess";
-import { AI_LIMITS } from "@/lib/aiAllowance";
+import { AI_LIMITS, questions } from "@/lib/aiAllowance";
 import { aiUsageToday, type AiUsage } from "@/lib/aiUsage";
 import { pageMeta } from "@/lib/seo";
 
@@ -83,7 +83,7 @@ function UsagePanel({ u }: { u: AiUsage }) {
       <div className="admin-note" style={{ maxWidth: "none" }}>
         <p><strong>Fair-use limits</strong></p>
         <p className="muted">
-          Chat: {AI_LIMITS.chat.visitorDay} messages a day per visitor, {AI_LIMITS.chat.memberDay} when signed in, and up to {AI_LIMITS.chat.perMinute} a minute.
+          Chat: {questions(AI_LIMITS.chat.freeDay)} a day on Free (and for visitors who aren&rsquo;t signed in), {AI_LIMITS.chat.proDay} on Pro. Change someone&rsquo;s plan under Users and roles.
           Kit Finder: {AI_LIMITS.kit.visitorDay} kits a day per visitor, {AI_LIMITS.kit.memberDay} when signed in, and up to {AI_LIMITS.kit.perMinute} a minute.
           Bots and scripts can&rsquo;t use either. Visitors are counted by a hashed, daily-changing code, never their address. Limits are set in <code>lib/aiAllowance.ts</code>.
         </p>

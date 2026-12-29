@@ -4,8 +4,9 @@ import { clerkClient } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { adminSession } from "@/lib/adminAccess";
 import { getProfile, isRole, updateProfile, type ProfileChanges } from "@/lib/profiles";
+import { isTier } from "@/lib/tiers";
 
-export type ProfileFields = { first: string; last: string; role: string };
+export type ProfileFields = { first: string; last: string; role: string; tier: string };
 export type ProfileState = {
   status: "idle" | "success" | "error";
   message?: string;
@@ -16,7 +17,7 @@ export type ProfileState = {
 };
 
 /**
- * Admins edit someone's first name, last name and role.
+ * Admins edit someone's first name, last name, role and plan.
  * Names are also changed in the person's Clerk account, because the site copies names from Clerk
  * each time they sign in. Admins can change their own role too (the form warns them first); if the site
  * ends up with no admin, run this in Supabase's SQL editor:
@@ -31,11 +32,13 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
     first: String(formData.get("first") ?? "").trim(),
     last: String(formData.get("last") ?? "").trim(),
     role: String(formData.get("role") ?? ""),
+    tier: String(formData.get("tier") ?? ""),
   };
   const errors: ProfileState["errors"] = {};
   if (!values.first || values.first.length > 80) errors.first = "Please add a first name (up to 80 characters).";
   if (!values.last || values.last.length > 80) errors.last = "Please add a last name (up to 80 characters).";
   if (!isRole(values.role)) errors.role = "Please pick User or Admin.";
+  if (!isTier(values.tier)) errors.tier = "Please pick Free or Pro.";
   if (Object.keys(errors).length) return { status: "error", message: "Please check the highlighted fields.", errors, values };
   if (!id || id.length > 64) return { status: "error", message: "This profile couldn't be found.", values };
 
@@ -52,6 +55,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
       changes.last_name = values.last;
     }
     if (values.role !== current.role && isRole(values.role)) changes.role = values.role;
+    if (values.tier !== current.tier && isTier(values.tier)) changes.tier = values.tier;
     if (Object.keys(changes).length === 0) return { status: "success", message: "Nothing to change.", done: Date.now() };
 
     await updateProfile(id, changes);

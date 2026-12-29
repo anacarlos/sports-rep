@@ -166,6 +166,8 @@ h1, h2, h3, p { margin: 0; }
 .bag-btn:hover .bag-count, .bag-btn:focus-visible .bag-count { background: var(--ink); color: var(--bg); }
 .menu-btn { flex-direction: column; align-items: center; justify-content: center; gap: 5px; display: none; }
 .menu-btn span { width: 16px; height: 1.5px; background: var(--ink); border-radius: 2px; }
+@media (max-width: 1060px) { .header-inner { gap: 16px; } .main-nav > a { padding-inline: 12px; } .main-nav .nav-drop-btn { padding-inline: 12px 10px; } }
+.signin-label { white-space: nowrap; }
 @media (max-width: 899px) { .main-nav { display: none; } .menu-btn { display: flex; } .account-btn { display: none; } }
 
 /* Search box in the top bar (wide screens); narrower screens keep the magnifier button. */
@@ -974,13 +976,15 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 .admin-tabs a:hover { background: rgb(var(--ink-rgb) / 0.04); color: var(--ink); }
 .admin-tabs a[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .admin-intro { margin: 0; max-width: 640px; line-height: 1.55; }
-.profile-row { grid-template-columns: 1.2fr 1.4fr 120px 160px; }
+.profile-row { grid-template-columns: 1.2fr 1.3fr 110px 210px; }
 .profile-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .profile-avatar { width: 36px; height: 36px; flex: none; border-radius: 999px; object-fit: cover; background: var(--band); display: grid; place-items: center; font-size: 14px; font-weight: 500; }
 .profile-me { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--band); font-size: 12px; font-weight: 500; vertical-align: 2px; }
 .profile-role { display: flex; gap: 6px; align-items: center; justify-content: flex-end; }
 .profile-badge { padding: 4px 12px; border-radius: 999px; background: var(--band); font-size: 13px; font-weight: 500; }
+.profile-badge.is-pro { background: var(--olive-text); color: var(--bg); }
 .profile-badge.is-admin { background: var(--ink); color: var(--bg); }
+.profile-form .admin-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
 .profile-form-title { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 .profile-form-email { margin: 4px 0 0; font-size: 14px; }
 .profile-form-actions { justify-content: flex-end; }
@@ -1283,3 +1287,41 @@ html.js [data-reveal].is-visible { opacity: 1; transform: none; }
 .ai-stat-num { font-family: var(--display); font-size: 36px; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .ai-stat-label { font-weight: 500; font-size: 15px; }
 .ai-stat-note { font-size: 13px; color: var(--muted); line-height: 1.4; }
+
+/* ---------------------------------------------------------------- pricing */
+.plans { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; max-width: 960px; }
+.plan-card { display: flex; flex-direction: column; padding: clamp(24px, 3.2vw, 40px); border-radius: 28px; background: var(--surface); border: 1px solid var(--hairline); }
+.plan-card.is-pro {
+  background: var(--dark); color: #fff; border-color: rgb(255 255 255 / 0.12);
+  --muted: var(--on-dark-muted); --hairline: rgb(255 255 255 / 0.14); --olive: #b5ae4a;
+}
+.plan-price { margin-top: 18px; font-size: 15px; color: var(--muted); }
+.plan-price .display { margin-right: 4px; font-size: clamp(52px, 6vw, 76px); line-height: 1; color: var(--ink); }
+.plan-text { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.plan-asks { display: flex; align-items: baseline; gap: 10px; margin: 28px 0 16px; font-size: 17px; font-weight: 500; }
+.plan-asks .display { font-size: 40px; line-height: 1; }
+.plan-card.is-pro .display { color: #fff; }
+.plan-card .features { flex: 1; margin-bottom: 28px; }
+.plan-state { display: grid; place-items: center; height: 58px; border-radius: 999px; border: 1px solid var(--hairline); font-size: 15px; font-weight: 500; color: var(--muted); }
+.plan-state.is-current { border-color: currentColor; color: inherit; }
+.plan-faq-title { margin-top: clamp(64px, 8vw, 104px); }
+.plan-faq { margin: 28px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.plan-faq dt { font-weight: 500; }
+.plan-faq dd { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--muted); }
+.chat-note a { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 760px) { .plans, .plan-faq { grid-template-columns: 1fr; } }
+/* Small phones: search (and on the narrowest, sign in) moves to the menu, so the header fits. */
+@media (max-width: 440px) { .header-inner { gap: 8px; } .header-actions { gap: 6px; } .header-actions .search-link { display: none; } }
+@media (max-width: 370px) { .header-actions .signin-btn { display: none; } }
+/* Pro prompts: the chat once today's questions are used, Account settings and Kit Finder results. */
+.chat-out { margin: 0 12px 4px; padding: 16px; border-radius: 20px; background: var(--band); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.5; }
+.chat-out:focus { outline: none; }
+.chat-out strong { font-weight: 600; }
+.chat-out .btn { padding: 12px 22px; font-size: 14px; }
+.plan-box, .ask-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 24px; padding: clamp(18px, 3vw, 28px); border-radius: 24px; }
+.plan-box { margin-bottom: 28px; background: var(--surface); border: 1px solid var(--hairline); }
+.plan-box p { margin-top: 8px; font-size: 15px; }
+.plan-box .profile-badge { margin-left: 6px; letter-spacing: 0; vertical-align: 2px; }
+.ask-strip { margin-top: 36px; background: var(--band); }
+.ask-strip p { margin-top: 6px; font-size: 15px; }
+.ask-link { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; }

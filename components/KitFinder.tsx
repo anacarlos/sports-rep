@@ -11,6 +11,7 @@ import { KIT_NOTE_MAX, KIT_TITLE_MAX } from "@/lib/kitFields";
 import { NEEDS, NOTES_MAX, QUESTIONS, type Answers, type KitResult } from "@/lib/kitQuiz";
 import { radioKeys } from "@/lib/radioKeys";
 import { plans } from "@/lib/training";
+import { AskStrip } from "./AskPodium";
 import { Media } from "./Media";
 import { useShop } from "./ShopProvider";
 
@@ -339,6 +340,10 @@ function KitPage({ kit, answers, headingRef, onRestart }: { kit: KitResult; answ
             </li>
           ))}
         </ul>
+        <AskStrip
+          title="Questions about this kit?" text="Ask Podium about fit, weather, care or what to wear on the day."
+          draft={`About my kit (${pieces.map((p) => p.product.name).join(", ")}): `}
+        />
       </section>
 
       {(event || plan) && (

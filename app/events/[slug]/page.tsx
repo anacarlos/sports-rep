@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AskStrip } from "@/components/AskPodium";
 import { ProductCard } from "@/components/Cards";
 import { EventEntry } from "@/components/EventEntry";
 import { JsonLd } from "@/components/JsonLd";
@@ -130,6 +131,7 @@ export default async function EventPage({ params }: { params: Params }) {
             </div>
           )}
         </div>
+        <AskStrip title="Something else on your mind?" text="Ask Podium about the course, travel, training or what to wear." draft={`About the ${e.name}: `} />
       </section>
 
       {kit.length > 0 && (

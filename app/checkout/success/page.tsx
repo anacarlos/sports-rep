@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ProNudge } from "@/components/AskPodium";
 import { EmptyBagAfter } from "@/components/CheckoutBag";
 import { paidOrder, saveOrder, type Order } from "@/lib/orders";
 import { pageMeta } from "@/lib/seo";
@@ -54,6 +55,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
         <Link href="/products" className={order.book ? "btn btn-ghost" : "btn btn-ink"}>Keep browsing</Link>
         <Link href="/events" className="btn btn-ghost">Find an event</Link>
       </div>
+      <ProNudge />
     </section>
   );
 }

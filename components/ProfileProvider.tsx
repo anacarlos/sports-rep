@@ -15,6 +15,11 @@ export function useRole() {
   return useContext(MeContext).me?.role ?? null;
 }
 
+/** The signed-in person's plan ("free" or "pro"), or null while loading or signed out. For display only: the server checks it too. */
+export function useTier() {
+  return useContext(MeContext).me?.tier ?? null;
+}
+
 /** The signed-in person's username, for links to their public profile. */
 export function useUsername() {
   return useContext(MeContext).me?.username ?? null;

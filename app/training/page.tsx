@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AskStrip } from "@/components/AskPodium";
 import { TrainingBrowser } from "@/components/TrainingBrowser";
 import { pageMeta } from "@/lib/seo";
 
@@ -18,6 +19,7 @@ export default function TrainingPage() {
         <p className="lede">Plans for running, swimming and hiking, from your first steps to your longest days. Each one shows a typical week, how it builds and the kit that suits it.</p>
       </div>
       <TrainingBrowser />
+      <AskStrip title="Not sure which plan suits you?" text="Tell Podium your sport, your level and what you're training for." draft="Which workout plan suits me? I'm " />
       <p className="note" style={{ marginTop: 56 }}>
         These plans are general guidance, not medical advice. If you&apos;re new to exercise, returning from injury or have a health condition, check with a doctor first. Swap sessions around to fit your week, and take an extra rest day whenever you need one.
       </p>

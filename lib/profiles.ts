@@ -4,16 +4,17 @@ import "server-only";
 import { currentUser } from "@clerk/nextjs/server";
 import type { PublicFields } from "./profileFields";
 import { checkSupabase, SupabaseError, supabaseTable } from "./supabase";
+import type { Tier } from "./tiers";
 
 export type Role = "user" | "admin";
 export type Profile = {
   id: string; email: string | null; first_name: string | null; last_name: string | null;
-  avatar_url: string | null; role: Role; created_at: string; updated_at: string;
+  avatar_url: string | null; role: Role; tier: Tier; created_at: string; updated_at: string;
   username: string | null; bio: string | null; location: string | null; sports: string[];
   website: string | null; instagram: string | null; tiktok: string | null; x: string | null; youtube: string | null; strava: string | null;
   is_public: boolean;
 };
-/** What anyone can see on /u/<username>: no email, no role. (`id` is only used on the server, to spot the owner.) */
+/** What anyone can see on /u/<username>: no email, role or plan. (`id` is only used on the server, to spot the owner.) */
 export type PublicProfile = Pick<Profile,
   "id" | "first_name" | "last_name" | "avatar_url" | "username" | "bio" | "location" | "sports" | "website" | "instagram" | "tiktok" | "x" | "youtube" | "strava" | "created_at">;
 
@@ -23,8 +24,8 @@ const cut = (s: string | null | undefined, max: number) => (s ? s.trim().slice(0
 
 /**
  * Auto-profile: creates the signed-in user's profile the first time, and afterwards refreshes
- * their name, email and picture from Clerk. `role` is never sent, so it keeps whatever is set in
- * Supabase (new profiles start as "user").
+ * their name, email and picture from Clerk. `role` and `tier` are never sent, so they keep whatever is
+ * set in Supabase (new profiles start as "user" on "free").
  */
 export async function ensureProfile(user: ClerkUser): Promise<Profile> {
   const db = supabaseTable("profiles");
@@ -80,6 +81,16 @@ export async function myProfile(): Promise<Profile | null> {
   return user ? ensureProfile(user) : null;
 }
 
+/** Someone's plan, by user id. Free if they have no profile yet or it can't be loaded. */
+export async function getTier(id: string): Promise<Tier> {
+  try {
+    return (await getProfile(id))?.tier === "pro" ? "pro" : "free";
+  } catch (err) {
+    console.error("Profiles: loading the plan failed:", err instanceof Error ? err.message : err);
+    return "free";
+  }
+}
+
 const PUBLIC_COLUMNS = "id,first_name,last_name,avatar_url,username,bio,location,sports,website,instagram,tiktok,x,youtube,strava,created_at";
 
 /** A public profile by username, or null when there's none or the person made theirs private. */
@@ -133,9 +144,9 @@ export async function listProfiles(): Promise<Profile[]> {
   return res.json();
 }
 
-export type ProfileChanges = { first_name?: string; last_name?: string; role?: Role };
+export type ProfileChanges = { first_name?: string; last_name?: string; role?: Role; tier?: Tier };
 
-/** Changes one person's name and/or role. Returns false when there's no such profile. */
+/** Changes one person's name, role and/or plan. Returns false when there's no such profile. */
 export async function updateProfile(id: string, changes: ProfileChanges): Promise<boolean> {
   const db = profilesTable();
   const res = await checkSupabase(await fetch(`${db.endpoint}?id=eq.${encodeURIComponent(id)}`, {

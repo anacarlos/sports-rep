@@ -3,7 +3,10 @@
 // The chat bubble in the bottom-left corner and the small chat window it opens.
 // Replies come from /api/chat (Google Gemini) and appear as they're written.
 import Link from "next/link";
-import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useRef, useState } from "react";
+import { AI_LIMITS, questions, type ChatAllowance } from "@/lib/aiAllowance";
+import { OPEN_CHAT } from "@/lib/openChat";
+import { useTier } from "./ProfileProvider";
 
 type Turn = { role: "user" | "assistant"; text: string; error?: boolean };
 
@@ -21,10 +24,15 @@ export function ChatWidget() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [restored, setRestored] = useState(false);
+  const tier = useTier();
+  const [allowance, setAllowance] = useState<ChatAllowance | null>(null);
+  const pro = (allowance?.tier ?? tier) === "pro";
+  const out = allowance?.left === 0 && !busy;
   const panelId = useId();
   const titleId = useId();
   const bubble = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -42,15 +50,45 @@ export function ChatWidget() {
     if (restored && !busy) sessionStorage.setItem(KEY, JSON.stringify(turns.slice(-30)));
   }, [restored, turns, busy]);
 
+  // How many questions are left today. Returns null if it can't be checked; the server has the final say anyway.
+  const checkAllowance = useCallback(async () => {
+    const a = (await fetch("/api/chat").then((r) => (r.ok ? r.json() : null)).catch(() => null)) as ChatAllowance | null;
+    setAllowance(a);
+    return a;
+  }, []);
+  // Check when the chat opens, when the plan changes, and on coming back to the tab (it may be a new day).
   useEffect(() => {
-    if (open) input.current?.focus();
-  }, [open]);
+    if (!open) return;
+    const check = () => { if (document.visibilityState === "visible") checkAllowance(); };
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => document.removeEventListener("visibilitychange", check);
+  }, [open, tier, checkAllowance]);
+
+  // Other parts of the site can open the chat with a question started (see lib/openChat.ts).
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const start = (e as CustomEvent<string>).detail;
+      if (start) setDraft(start.slice(0, MAX_CHARS));
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_CHAT, onOpen);
+    return () => window.removeEventListener(OPEN_CHAT, onOpen);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    if (out) { card.current?.focus(); return; }
+    const el = input.current;
+    el?.focus();
+    el?.setSelectionRange(el.value.length, el.value.length);
+  }, [open, out]);
 
   // Follow the newest message.
   useEffect(() => {
     const el = log.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [turns, open]);
+  }, [turns, open, out]);
 
   function close() {
     setOpen(false);
@@ -83,6 +121,12 @@ export function ChatWidget() {
       });
       if (!res.ok || !res.body) {
         const data = await res.json().catch(() => ({}));
+        if (res.status === 429 && (await checkAllowance())?.left === 0) {
+          // Out of questions: the card explains it, so take the unanswered question back out.
+          setTurns(turns);
+          setDraft(question);
+          return;
+        }
         failed(data.error ?? "The assistant couldn't answer just now. Please try again.");
         return;
       }
@@ -94,6 +138,7 @@ export function ChatWidget() {
         answer += value;
         replaceLast({ role: "assistant", text: answer });
       }
+      await checkAllowance();
     } catch {
       if (!controller.signal.aborted) {
         failed("Couldn't reach the assistant. Check your connection and try again.");
@@ -140,11 +185,11 @@ export function ChatWidget() {
             {turns.length === 0 ? (
               <div className="chat-empty">
                 <p>Hi! I can help you pick kit, find an event or choose a training plan. What are you training for?</p>
-                <div className="chat-starters">
+                {!out && <div className="chat-starters">
                   {STARTERS.map((s) => (
                     <button key={s} type="button" className="chat-starter" onClick={() => send(s)}>{s}</button>
                   ))}
-                </div>
+                </div>}
               </div>
             ) : (
               turns.map((t, i) => (
@@ -160,7 +205,18 @@ export function ChatWidget() {
             )}
           </div>
 
-          <form
+          {out ? (
+            <div ref={card} className="chat-out" tabIndex={-1} role="status">
+              {pro ? (
+                <p><strong>That&apos;s today&apos;s {questions(AI_LIMITS.chat.proDay)} used.</strong> You&apos;ll have {AI_LIMITS.chat.proDay} more tomorrow.</p>
+              ) : (
+                <>
+                  <p><strong>{AI_LIMITS.chat.freeDay === 1 ? "That was today's free question." : "Those were today's free questions."}</strong> Pro gives you {AI_LIMITS.chat.proDay} a day, or come back tomorrow for another.</p>
+                  <Link href="/pricing" className="btn btn-ink" onClick={() => window.innerWidth < 600 && setOpen(false)}>See Pro</Link>
+                </>
+              )}
+            </div>
+          ) : <form
             className="chat-form"
             onSubmit={(e) => {
               e.preventDefault();
@@ -187,8 +243,11 @@ export function ChatWidget() {
             <button type="submit" className="chat-send" disabled={busy || !draft.trim()} aria-label="Send">
               <SendIcon />
             </button>
-          </form>
-          <p className="chat-note">Answers come from Google Gemini and can be wrong. Please don&apos;t share personal details.</p>
+          </form>}
+          <p className="chat-note">
+            {out ? null : pro ? <>Pro: {allowance?.left != null ? `${allowance.left} of ${questions(allowance.limit)} left today` : `${questions(AI_LIMITS.chat.proDay)} a day`}.</> : <>Free: {questions(AI_LIMITS.chat.freeDay)} a day. <Link href="/pricing" onClick={() => window.innerWidth < 600 && setOpen(false)}>See Pro</Link>.</>}{" "}
+            Answers come from Google Gemini and can be wrong. Please don&apos;t share personal details.
+          </p>
         </div>
       )}
 

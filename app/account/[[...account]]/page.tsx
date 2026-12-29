@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { UserProfile } from "@clerk/nextjs";
+import { PlanBox } from "@/components/PlanBox";
 import { PublicProfileForm } from "@/components/PublicProfileForm";
+import { chatAllowance } from "@/lib/aiLimits";
 import { myProfile } from "@/lib/profiles";
 import { pageMeta } from "@/lib/seo";
 
@@ -9,12 +11,15 @@ export const metadata: Metadata = pageMeta({ title: "Account Settings", index: f
 // Signed-out visitors are sent to /sign-in first (see proxy.ts).
 export default async function AccountPage() {
   const me = await myProfile().catch((err) => { console.error("Account: loading the profile failed:", err); return null; });
+  const plan = me && (await chatAllowance({ id: `u-${me.id}`, tier: me.tier }));
 
   return (
     <section className="wrap page-top account-page">
       <p className="eyebrow">Your account</p>
       <h1 className="display account-title">Account settings</h1>
       <p className="muted account-intro">Edit your public profile below. Further down, change your name, email address, profile picture or how you sign in.</p>
+
+      {plan && <PlanBox plan={plan} />}
 
       <div id="public-profile" className="account-section">
         {me ? (

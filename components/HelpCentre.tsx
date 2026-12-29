@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AskStrip } from "./AskPodium";
 import { SearchIcon } from "./SiteHeader";
 import { matches } from "@/lib/catalog";
 import { HELP } from "@/lib/help";
@@ -65,6 +66,7 @@ export function HelpCentre() {
             </div>
           </section>
         ))}
+        <AskStrip title="Didn&rsquo;t find your answer?" text="Ask Podium, our chat assistant. It knows the collection, the events and how the site works." draft={query} />
       </div>
     </div>
   );

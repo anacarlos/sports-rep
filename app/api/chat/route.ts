@@ -1,7 +1,7 @@
 // The chat assistant: sends the conversation to Google Gemini and streams the reply back as plain text.
 // The API key stays here on the server. Visitors never see it.
 import { CHAT_MAX_CHARS, CHAT_MAX_TURNS, systemPrompt } from "@/lib/assistant";
-import { aiVisitor, limitMessage, takeAi } from "@/lib/aiLimits";
+import { aiVisitor, chatAllowance, giveBackChat, limitMessage, takeAi } from "@/lib/aiLimits";
 import { isBot } from "@/lib/bots";
 import { GEMINI_API as API, GEMINI_MODELS as MODELS, geminiKey } from "@/lib/gemini";
 
@@ -32,6 +32,11 @@ function cleanTurns(raw: unknown): Turn[] | null {
   return turns.length && turns[turns.length - 1].role === "user" ? turns : null;
 }
 
+/** How many questions this visitor has left today, for the chat window. */
+export async function GET(req: Request) {
+  return Response.json(await chatAllowance(await aiVisitor(req.headers)), { headers: { "cache-control": "no-store" } });
+}
+
 export async function POST(req: Request) {
   const key = geminiKey();
   if (!key) return fail(503, "The assistant isn't set up yet.");
@@ -48,10 +53,10 @@ export async function POST(req: Request) {
   const turns = cleanTurns(body.messages);
   if (!turns) return fail(400, "Please type a question first.");
 
-  // Fair use (see lib/aiLimits.ts): per minute, per day per person, and a daily cap for the whole site.
+  // Fair use (see lib/aiLimits.ts): per minute, per day by plan (free or pro), and a daily cap for the whole site.
   const who = await aiVisitor(req.headers);
   const denied = await takeAi("chat", who, req.headers);
-  if (denied) return fail(denied === "site" ? 503 : 429, limitMessage("chat", denied, who.member));
+  if (denied) return fail(denied === "site" ? 503 : 429, limitMessage("chat", denied, who));
 
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: systemPrompt() }] },
@@ -71,6 +76,7 @@ export async function POST(req: Request) {
   }
 
   if (!upstream?.ok || !upstream.body) {
+    await giveBackChat(who); // no answer, so it doesn't use up their question
     if (upstream) console.error("Gemini error", upstream.status, (await upstream.text().catch(() => "")).slice(0, 300));
     return upstream?.status === 429 || upstream?.status === 503
       ? fail(503, "The assistant is very busy right now. Please try again in a little while.")
@@ -109,8 +115,12 @@ export async function POST(req: Request) {
             }
           }
         }
-        if (!sent) controller.enqueue(encoder.encode("Sorry, I couldn't answer that one. Could you ask it another way?"));
+        if (!sent) {
+          await giveBackChat(who);
+          controller.enqueue(encoder.encode("Sorry, I couldn't answer that one. Could you ask it another way?"));
+        }
       } catch {
+        if (!sent && !req.signal.aborted) await giveBackChat(who);
         if (!sent) controller.enqueue(encoder.encode("Sorry, the answer was cut off. Please try again."));
       } finally {
         controller.close();

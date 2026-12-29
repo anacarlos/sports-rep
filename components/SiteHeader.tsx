@@ -3,7 +3,7 @@
 import { Show, SignOutButton, UserButton } from "@clerk/nextjs";
 import { HeaderSearch } from "./HeaderSearch";
 import { HeartIcon } from "./FavoriteButton";
-import { useFavorites, useRole, useUsername } from "./ProfileProvider";
+import { useFavorites, useRole, useTier, useUsername } from "./ProfileProvider";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,7 +16,7 @@ const NAV_BEFORE = [
   { href: "/products", label: "Collection" },
   { href: "/events", label: "Events" },
 ];
-const NAV_AFTER = [{ href: "/insights", label: "Insights" }];
+const NAV_AFTER = [{ href: "/insights", label: "Insights" }, { href: "/pricing", label: "Pricing" }];
 
 /** Everything in the Guides menu: the workout plans and each event's "Plan your day" guide. */
 const GUIDES = [
@@ -52,6 +52,10 @@ const KitIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z" /></svg>
 );
 
+const ProIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" /></svg>
+);
+
 const AdminIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z" /></svg>
 );
@@ -74,6 +78,7 @@ export function SiteHeader() {
   const { bagCount, openBag } = useShop();
   // Only shows the Admin links; the admin page and its actions check this again on the server.
   const isAdmin = useRole() === "admin";
+  const isFree = useTier() === "free";
   const username = useUsername();
   const favCount = useFavorites().favorites?.length ?? 0;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -131,6 +136,7 @@ export function SiteHeader() {
                   <UserButton.Link label={favCount ? `Favorites (${favCount})` : "Favorites"} labelIcon={<HeartIcon size={15} />} href="/favorites" />
                   <UserButton.Link label="My kits" labelIcon={<KitIcon />} href="/kits" />
                   <UserButton.Link label="Account settings" labelIcon={<UserIcon />} href="/account" />
+                  {isFree && <UserButton.Link label="Go Pro" labelIcon={<ProIcon />} href="/pricing" />}
                   {isAdmin && <UserButton.Link label="Admin" labelIcon={<AdminIcon />} href="/admin" />}
                   <UserButton.Action label="manageAccount" />
                   <UserButton.Action label="signOut" />

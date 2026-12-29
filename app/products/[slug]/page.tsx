@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AskLink } from "@/components/AskPodium";
 import { EventCard } from "@/components/Cards";
 import { JsonLd } from "@/components/JsonLd";
 import { FavoriteButton } from "@/components/FavoriteButton";
@@ -94,6 +95,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             <div className="pdp-save">
               <FavoriteButton slug={p.slug} name={p.name} variant="page" />
               <Link href={`/kits?add=${p.slug}`} className="kit-add-link">+ Add to one of your kits</Link>
+              <AskLink label="Ask about this piece" draft={`About the ${p.name}: `} />
             </div>
             <ul className="features">
               {p.features.map((f) => <li key={f}>{f}</li>)}

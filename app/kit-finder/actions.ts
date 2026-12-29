@@ -18,7 +18,7 @@ export async function recommendKit(answers: unknown): Promise<KitResponse> {
   // Fair use (see lib/aiLimits.ts). Each kit counts towards this person's allowance first.
   const who = await aiVisitor(h);
   const denied = await takeAi("kit", who, h, false);
-  if (denied) return { ok: false, error: limitMessage("kit", denied, who.member).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"), signIn: denied === "day" && !who.member };
+  if (denied) return { ok: false, error: limitMessage("kit", denied, who).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1"), signIn: denied === "day" && !who.member };
 
   try {
     // Same answers as someone earlier today? Reuse that kit: no Gemini request needed.
