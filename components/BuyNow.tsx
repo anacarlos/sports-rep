@@ -6,7 +6,7 @@ import type { CheckoutResult } from "@/lib/payment";
 
 /** Goes to Stripe's page for cancelling Pro, changing card and seeing invoices. */
 export function ManagePlan({ className }: { className?: string }) {
-  return <BuyNow start={managePlan} label="Manage plan" wait="Opening…" className={className} />;
+  return <BuyNow start={managePlan} label="Manage or cancel plan" wait="Opening…" className={className} />;
 }
 
 /** Goes straight to Stripe's payment page. `start` is the server action that opens it. */
