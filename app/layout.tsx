@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: SITE.name, locale: "en_GB" },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
+  // Proves to Google Search Console that this site is ours. It's public, and has to stay here.
+  verification: { google: "iLUpEITpJejPzBDP-_MzKDyAQgB6HlX3Xs4sxC1H0L0" },
 };
 
 // Clerk's sign-in boxes and account menu use the site's own colours, so they follow light and dark mode.
